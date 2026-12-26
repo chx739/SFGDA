@@ -1,0 +1,40 @@
+{
+  "version": "待填版本",
+  "status": "draft",
+  "research_question": null,
+  "task": null,
+  "domain_definition": null,
+  "evaluation_unit": null,
+  "source_model": {
+    "origin": null,
+    "access_mode": null,
+    "allowed_fields": [],
+    "additional_information": [],
+    "source_samples_during_adaptation": false,
+    "source_labels_during_adaptation": false
+  },
+  "target_access": {
+    "label_budget_for_adaptation": 0,
+    "visibility": null,
+    "order": null,
+    "state_reset": null
+  },
+  "dataset_registrations": [],
+  "primary_method": null,
+  "primary_baseline": null,
+  "primary_metric": null,
+  "seeds": [],
+  "aggregation": null,
+  "model_selection": {
+    "information_sources": [],
+    "criterion": null,
+    "stopping_rule": null,
+    "tie_break": null
+  },
+  "search": {
+    "scope": null,
+    "candidates": null,
+    "budget": null
+  },
+  "failure_policy": null
+}
