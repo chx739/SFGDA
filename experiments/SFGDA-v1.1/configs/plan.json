@@ -1,0 +1,148 @@
+{
+  "version": "SFGDA-v1.1",
+  "status": "reviewed_draft_awaiting_user_lock",
+  "parent_version": "SFGDA-v1",
+  "design_review_dispatch": "ctx_8647a2ab2222",
+  "research_question": "Under strict K=0 source-free graph classification delivering only a frozen source model and single scalar rho_hat, does combining (1) scale-invariant sum-pool L2-norm GIN backbone with pooled full-domain TT-BN, (2) swap-invariant exogenous+degree coordinates with nullspace-preserving traceless anisotropy decomposition M(alpha,a)=alpha*I+Delta(a), and (3) bounded coverage-residual-gated deterministic full-domain IG-ST causally outperform matched uniform IM, confidence-gated IM, same-multiset random-gated IM, and same-multiset reverse-gated IM?",
+  "task": "closed_set_binary_graph_classification",
+  "domain_definition": "single_source_4_domain_node_and_edge_partitions_12_directed_pairs",
+  "evaluation_unit": "graph",
+  "source_model": {
+    "origin": "source_controlled_joint_training_swap_invariant_eq2p_with_source_val_and_ttbn_cluster_holdout_rho",
+    "access_mode": "frozen_whitebox_parameters_and_single_scalar_rho_hat",
+    "allowed_fields": [
+      "model_state_dict",
+      "rho_hat",
+      "input_spec",
+      "config",
+      "sha256_manifest"
+    ],
+    "input_spec_schema": {
+      "input_dim": "int",
+      "vocab_tokens": "list[int]",
+      "has_node_attributes": "bool",
+      "degree_feature_dim": "int"
+    },
+    "additional_information": [
+      "single scalar rho_hat in [0,1] learned from source-only leave-one-cluster-out with pooled TT-BN replay"
+    ],
+    "source_samples_during_adaptation": false,
+    "source_labels_during_adaptation": false
+  },
+  "target_access": {
+    "label_budget_for_adaptation": 0,
+    "visibility": "batch_unlabeled_target_domain_shard",
+    "order": "order_invariant_pooled_ttbn_and_full_domain_ig_st_with_deterministic_3fold_swap_rotation",
+    "state_reset": "explicit_per_task_and_seed_reset"
+  },
+  "dataset_registrations": [
+    {
+      "dataset": "Mutagenicity",
+      "shifts": ["node", "edge"],
+      "tu_fields": ["node_labels"],
+      "classes": [0, 1],
+      "primary_metric": "accuracy",
+      "role": "dev_exploration_after_v1",
+      "stage": "phase1_causal_gate"
+    },
+    {
+      "dataset": "NCI1",
+      "shifts": ["node", "edge"],
+      "tu_fields": ["node_labels"],
+      "classes": [0, 1],
+      "primary_metric": "accuracy",
+      "role": "blind_confirmation_holdout",
+      "stage": "phase2_joint_confirm_after_phase1_gate"
+    },
+    {
+      "dataset": "PROTEINS",
+      "shifts": ["node", "edge"],
+      "tu_fields": ["node_labels"],
+      "classes": [1, 2],
+      "primary_metric": "accuracy",
+      "role": "blind_confirmation_holdout",
+      "stage": "phase2_joint_confirm_after_phase1_gate"
+    }
+  ],
+  "architecture_and_hyperparams": {
+    "backbone": "GIN",
+    "num_layers": 3,
+    "hidden_dim": 128,
+    "dropout": 0.0,
+    "pooling": "sum",
+    "proj_head_l2_norm": true,
+    "coord_mode": "swap_invariant_exo_plus_degree_mlp",
+    "degree_features": ["log1p_deg", "deg_over_1p_deg"],
+    "coord_dim": 4,
+    "diag_coord_dims": [4, 8],
+    "num_channels": 4,
+    "channel_eps": 1e-6,
+    "beta_struct": 0.2,
+    "source_val_fraction": 0.1,
+    "source_epochs": 100,
+    "batch_size": 32,
+    "lr": 0.001,
+    "weight_decay": 1e-12,
+    "k_swaps_train": 8,
+    "k_swaps_eval": 64,
+    "subspace_tau": 0.001,
+    "ridge_lambda": 0.01,
+    "mu_min": 0.1,
+    "mu_max": 10.0,
+    "metric_decomposition": "additive_alpha_I_plus_traceless_retained_subspace_with_dual_spectral_box",
+    "anisotropy_gate_baseline": "optimal_1d_scalar_alpha0_I",
+    "source_clusters": 3,
+    "source_holdout_ttbn_replay": true,
+    "target_folds": 3,
+    "ttbn_mode": "pooled_full_domain_deterministic",
+    "gate_formula": "exp(-2*r_uncov)*(0.2+0.8*I(sign(m0)==sign(m_geo)))",
+    "reverse_gate_mode": "exact_same_multiset_reverse_rank",
+    "ig_st_steps": 20,
+    "ig_st_lr": 0.001,
+    "ig_st_batch_mode": "full_domain_deterministic",
+    "ig_st_trainable": ["bn_affine", "proj_head", "classifier_head"],
+    "ig_st_lambda_div": 1.0,
+    "ig_st_lambda_anc": 0.05
+  },
+  "primary_method": "ig_v11_full",
+  "primary_baseline": "ttbn_im_uniform_geom",
+  "controls": [
+    "plain_source_gin",
+    "ttbn_source_gin",
+    "ttbn_im_uniform_plain",
+    "ig_v11_geom_only",
+    "ig_v11_geom_raw_M",
+    "ttbn_im_uniform_geom",
+    "ctrl_conf_gate_im",
+    "ctrl_random_gate_im",
+    "ctrl_reverse_gate_im",
+    "ig_v11_no_base"
+  ],
+  "phase1_numeric_gates": {
+    "per_shift_nonnegative_vs": ["ttbn_im_uniform_geom", "ctrl_random_gate_im", "ctrl_conf_gate_im"],
+    "mean_two_shift_min_gain_pts_vs_matched": 0.30,
+    "mean_two_shift_min_gain_pts_vs_reverse": 0.50,
+    "positive_rate_bounds": [0.15, 0.85],
+    "balanced_acc_exceeds": "ttbn_source_gin",
+    "min_gain_pts_over_v1_best_per_shift": 3.0,
+    "phase2_joint_confirm_freeze": true
+  },
+  "primary_metric": "accuracy",
+  "seeds": [0, 1, 2, 3, 4],
+  "aggregation": "paired_seed_mean_per_direction_then_equal_weight_12_directions_plus_0_to_123_usbd_view",
+  "model_selection": {
+    "information_sources": [
+      "source_only_val_split_and_leave_one_cluster_out_with_ttbn_replay",
+      "target_unlabeled_3fold_anisotropy_vs_scalar_gate"
+    ],
+    "criterion": "exact_1d_breakpoint_max_net_error_correction_for_rho_hat_and_1se_anisotropy_gate",
+    "stopping_rule": "source_val_best_within_100_epochs_and_fixed_20_full_domain_ig_st_steps_no_target_label_early_stopping",
+    "tie_break": "smallest_rho_on_tie"
+  },
+  "search": {
+    "scope": "none_fixed_preregistered_config_and_10_causal_controls",
+    "candidates": 1,
+    "budget": "1_fixed_primary_plus_10_controls"
+  },
+  "failure_policy": "zero_valid_swaps_or_empty_subspace_or_failed_anisotropy_gate_returns_identity_metric; nonpositive_source_net_correction_returns_rho_0; phase1_numeric_gate_failure_halts_phase2; any_isolation_or_digest_or_rescore_failure_halts_pipeline"
+}

@@ -1,0 +1,372 @@
+{
+  "version": "SFGDA-v2.1",
+  "revision": "R3",
+  "status": "preregistered_r3_for_tier1_implementation",
+  "parent_version": "SFGDA-v2",
+  "parent_design_reviews": ["ctx_be4c32a5a56d", "ctx_14b4323a1d92"],
+  "study_type": "dev_calibration_and_discrete_menu_oracle_headroom_diagnostic",
+  "confirmatory_claims_permitted": false,
+  "prior_target_result_use": {
+    "Mutagenicity": ["SFGDA-v1", "SFGDA-v1.1", "SFGDA-v2"],
+    "NCI1": [],
+    "PROTEINS": []
+  },
+  "seed_deviation_note": "3 paired seeds (0..2) used for rapid dev calibration instead of the 5-seed main-comparison convention in docs/baseline.md; exploratory calibration only.",
+  "primary_fixed_contrast": {
+    "method": "plain_jk_sum",
+    "baseline": "plain_last_sum",
+    "primary_metric": "accuracy",
+    "secondary_metric": "roc_auc",
+    "scope": "per_benchmark_12_direction_mean_no_cross_dataset_pooling"
+  },
+  "research_questions": [
+    "Q1: Under a unified unconfounded protocol (three independent RNG streams, stage-specific train-only/full-source vocabularies, unified full-source float64 graph-BN population recalibration), what is the paired performance of clean Plain-JK vs Last-hop and count-normalized readouts (sum, sum/sqrt(n), mean, parameter-matched mean+sum, positive-homogeneous bias-free sum) across 3 datasets x 2 structural shifts?",
+    "Q2: After joint 6-benchmark BLIND FREEZE, what is the exact strictly-nested discrete-menu (232 raw-margin simplex weights evaluated in canonical float64 arithmetic; not claimed to bound real-arithmetic continuous optima) target-dependent oracle headroom (domain minus source_fixed) and Lemma-2 per-graph hop-selection accuracy ceiling across shared-trunk and independent multi-hop experts?"
+  ],
+  "task": "closed_set_binary_graph_classification",
+  "domain_definition": "single_source_4_domain_node_and_edge_partitions_12_directed_pairs",
+  "evaluation_unit": "graph",
+  "source_model": {
+    "origin": "source_controlled_clean_gin_factorial_readout_and_multihop_experts",
+    "access_mode": "frozen_whitebox_parameters_only",
+    "allowed_fields": [
+      "model_state_dict",
+      "input_spec",
+      "config",
+      "sha256_manifest"
+    ],
+    "input_spec_schema": {
+      "input_dim": "int (== len(vocab_tokens) + 3)",
+      "vocab_tokens": "strictly_increasing_unique_nonempty_list[int]",
+      "has_node_attributes": "bool (false)",
+      "degree_feature_dim": "int (2)"
+    },
+    "config_schema": {
+      "kind": "str in trained_models",
+      "seed": "int in [0, 1, 2]",
+      "variant_role": "str in ['trained', 'bridge_running_bn'] (bridge only for plain_last_sum)"
+    },
+    "state_dict_policy": {
+      "weights_and_biases_dtype": "float32",
+      "node_bn_float_moments_dtype": "float32",
+      "graph_bn_float_moments_dtype_trained": "float64",
+      "graph_bn_float_moments_dtype_bridge": "float32",
+      "bn_num_batches_tracked_dtype": "int64",
+      "require_plain_tensor_no_attrs": true,
+      "require_exact_storage_nbytes": true,
+      "require_contiguous_zero_offset_finite": true,
+      "require_nonnegative_running_var_and_batches": true,
+      "manifest_algorithm": "sha256(canonical_json_metadata_without_manifest_or_state + sorted_tensors_of(str((name,shape,str(dtype))).utf8 + numpy_tobytes))",
+      "require_external_receipt_pin": true
+    },
+    "source_samples_during_adaptation": false,
+    "source_labels_during_adaptation": false,
+    "source_diagnostics_denied_at_inference": true,
+    "source_diagnostics_schema": {
+      "recorded_for": "all_14_trained_models_including_all_hop3_heads_unif_and_all_3_solo_members",
+      "stages": ["val_selected_before_refit", "refit_full_source_after_bn_recalibration"],
+      "per_head_fields_val": ["accuracy", "roc_auc_or_null", "margin_rms"],
+      "per_head_fields_refit": ["margin_rms"],
+      "family_scale_ratio": "max_rms_over_min_rms_or_null_on_zero_min_rms"
+    }
+  },
+  "target_access": {
+    "label_budget_for_adaptation": 0,
+    "visibility": "single_batch_unlabeled_target_domain_shard_only",
+    "order": "deterministic_single_pass_frozen_inference_and_unlabeled_diagnostics",
+    "state_reset": "explicit_per_task_and_seed_reset",
+    "landlock_confinement_by_role": {
+      "prepare_shards": "read_only_authorized_3_raw_dirs_and_index_pins_deny_confirm_pool",
+      "train_source": "read_only_single_source_npz_and_txt_deny_raw_and_other_domains",
+      "infer_target": "read_only_single_bundle_and_single_target_npz_deny_raw_all_txt_other_shards_other_models_source_diagnostics",
+      "freeze": "deny_raw_dirs_and_all_txt_label_files_verify_complete_immutable_manifest",
+      "score": "read_only_sealed_files_and_target_txt_write_only_score_dir",
+      "rescore": "read_only_sealed_files_and_target_txt_explicitly_deny_score_dir_write_only_rescore_dir"
+    }
+  },
+  "dataset_registrations": [
+    {
+      "dataset": "Mutagenicity",
+      "shifts": ["node", "edge"],
+      "tu_fields": ["node_labels"],
+      "classes": [0, 1],
+      "primary_metric": "accuracy",
+      "role": "dev_calibration_and_headroom_study",
+      "pin_raw_tu_files": ["A", "graph_indicator", "node_labels", "graph_labels"]
+    },
+    {
+      "dataset": "NCI1",
+      "shifts": ["node", "edge"],
+      "tu_fields": ["node_labels"],
+      "classes": [0, 1],
+      "primary_metric": "accuracy",
+      "role": "dev_calibration_and_headroom_study",
+      "pin_raw_tu_files": ["A", "graph_indicator", "node_labels", "graph_labels"]
+    },
+    {
+      "dataset": "PROTEINS",
+      "shifts": ["node", "edge"],
+      "tu_fields": ["node_labels"],
+      "classes": [1, 2],
+      "primary_metric": "accuracy",
+      "role": "dev_calibration_and_headroom_study",
+      "pin_raw_tu_files": ["A", "graph_indicator", "node_labels", "graph_labels"]
+    }
+  ],
+  "sealed_future_confirm_pool": [
+    "FRANKENSTEIN",
+    "ogbg-molhiv",
+    "DD"
+  ],
+  "joint_freeze_barrier": {
+    "require_all_benchmarks": [
+      "Mutagenicity_node",
+      "Mutagenicity_edge",
+      "NCI1_node",
+      "NCI1_edge",
+      "PROTEINS_node",
+      "PROTEINS_edge"
+    ],
+    "logical_counts": {
+      "benchmarks": 6,
+      "source_seed_units": 72,
+      "trained_models": 1008,
+      "bridge_exports": 72,
+      "total_model_packages": 1080,
+      "transfer_cells": 216,
+      "model_by_cell_evaluations": 3240
+    },
+    "controller_pinned_freeze_fields": [
+      "run_id",
+      "version",
+      "revision",
+      "ordered_rosters",
+      "raw_tu_pins",
+      "model_roles_and_external_pins",
+      "input_output_margin_copy_diagnostic_pins",
+      "exact_grid_counts"
+    ],
+    "require_separate_scoring_authorization": true,
+    "require_external_controller_approval": true,
+    "require_recheck_before_each_label_read": true,
+    "require_byte_exact_rescore": true
+  },
+  "architecture_and_hyperparams": {
+    "num_layers_default": 3,
+    "hidden_dim": 128,
+    "dropout": 0.0,
+    "degree_features": ["log1p_deg", "deg_over_1p_deg"],
+    "bn_eps": 1e-5,
+    "ln_eps": 1e-5,
+    "l2_eps": 1e-12,
+    "graph_bn_recalibration": "full_source_float64_population_moments_correction0",
+    "dual_aux_lambda": 0.5,
+    "hop3_aux_weight_per_head": 0.3333333333333333,
+    "source_val_fraction": 0.1,
+    "source_epochs": 100,
+    "batch_size": 32,
+    "drop_last_singleton_train_only": true,
+    "lr": 0.001,
+    "weight_decay": 1e-12,
+    "stage_vocabulary_policy": "train_only_in_selection_full_source_in_refit_with_full_rng_reset",
+    "rng_stream_offsets": {
+      "trunk": 101,
+      "head": 202,
+      "train": 303,
+      "seed_stride": 10007
+    },
+    "margin_combination_policy": "canonical_float64_left_to_right_integer_numerator_sum_single_division",
+    "menu_ceiling_scope": "exact_max_over_232_float64_raw_margin_combinations_on_tested_frozen_experts_no_real_continuous_bound_claim",
+    "hard_decision_rule": "margin_ge_0_float64",
+    "roc_auc_score_input": "untransformed_float64_margin_tie_half",
+    "nll_ece_source": "sfgda.metrics.binary_metrics_on_expit_margin_bins15",
+    "simplex_grid_denominator": 20,
+    "simplex_include_exact_uniform": true,
+    "simplex_menu_size": 232,
+    "drift_sq_clip": 25.0,
+    "drift_log_eps": 1e-6,
+    "solo_relative_drift_source": "terminal_layer_med_clip_across_solo_hop1_solo_hop2_plain_last_sum",
+    "oov_computation_stage": "infer_target_per_source_vocab",
+    "tail_leverage_fraction": 0.01,
+    "copy_probe_k": 4,
+    "copy_probe_models": ["plain_jk_homog_sum", "dual_last_aux", "dual_jk_aux"],
+    "copy_probe_sub_eps_all_3_models": "pre_l2norm_vector_0_lt_norm_lt_1e-12",
+    "drift_instrumented_models": [
+      "plain_last_sum",
+      "plain_jk_sum",
+      "hop3_shared_sum",
+      "hop3_shared_mean",
+      "solo_hop1_sum",
+      "solo_hop2_sum"
+    ],
+    "correlation_adapt_target": "per_direction_3seed_mean_of_cell_u_adapt_U_c_dom_minus_U_c_src_complete_case_across_3_seeds",
+    "ece_bins": 15
+  },
+  "trained_models": [
+    "plain_last_sum",
+    "plain_jk_sum",
+    "dual_last_noaux",
+    "dual_jk_noaux",
+    "dual_last_aux",
+    "dual_jk_aux",
+    "plain_jk_sqrt_n",
+    "plain_jk_mean",
+    "plain_jk_mean_sum",
+    "plain_jk_homog_sum",
+    "hop3_shared_sum",
+    "hop3_shared_mean",
+    "solo_hop1_sum",
+    "solo_hop2_sum"
+  ],
+  "bridge_exports": [
+    "bridge_plain_running_bn"
+  ],
+  "best_frozen_candidates_order": [
+    "plain_last_sum",
+    "plain_jk_sum",
+    "dual_last_noaux",
+    "dual_jk_noaux",
+    "dual_last_aux",
+    "dual_jk_aux",
+    "plain_jk_sqrt_n",
+    "plain_jk_mean",
+    "plain_jk_mean_sum",
+    "plain_jk_homog_sum"
+  ],
+  "multihop_expert_family_order": [
+    "hop3_shared_sum",
+    "hop3_shared_mean",
+    "solo_hop_sum"
+  ],
+  "multihop_expert_families": {
+    "hop3_shared_sum": {"type": "shared_model", "source_model": "hop3_shared_sum"},
+    "hop3_shared_mean": {"type": "shared_model", "source_model": "hop3_shared_mean"},
+    "solo_hop_sum": {"type": "independent_models", "members": ["solo_hop1_sum", "solo_hop2_sum", "plain_last_sum"]}
+  },
+  "oracle_suites": {
+    "exact_rational_arithmetic": true,
+    "nested_scopes": ["unif", "global", "source_fixed", "domain"],
+    "suite_u_unconstrained": ["acc", "auc"],
+    "suite_s_cellwise_joint_safe": {
+      "constraint": "for_every_cell_in_scope_acc_ge_unif_and_auc_ge_unif",
+      "objective": "mean_half_delta_acc_plus_delta_auc",
+      "benchmark_src_share_definition": "ratio_of_3seed_benchmark_means_U_src_over_U_dom_null_if_denom_zero"
+    },
+    "cross_seed_direction_suite": {
+      "selectors": ["dir_mean_acc", "dir_mean_auc", "dir_mean_safe"],
+      "reuse_tie_keys": {
+        "dir_mean_acc": "suite_u_acc",
+        "dir_mean_auc": "suite_u_auc",
+        "dir_mean_safe": "suite_s_cellsafe"
+      }
+    },
+    "graph_level_suite": [
+      "graph_acc_oracle",
+      "disagree_rate",
+      "sole_correct_uniform_rescue_rate",
+      "sole_correct_rate_descriptive"
+    ],
+    "tie_break_orders": {
+      "suite_u_acc": [
+        "exact_acc_desc",
+        "exact_auc_desc",
+        "exact_l1_to_unif_asc",
+        "lex_int_tuple_asc"
+      ],
+      "suite_u_auc": [
+        "exact_auc_desc",
+        "exact_acc_desc",
+        "exact_l1_to_unif_asc",
+        "lex_int_tuple_asc"
+      ],
+      "suite_s_cellsafe": [
+        "exact_utility_desc",
+        "exact_min_delta_acc_auc_desc",
+        "exact_delta_acc_desc",
+        "exact_l1_to_unif_asc",
+        "lex_int_tuple_asc"
+      ]
+    }
+  },
+  "primary_metric": "accuracy",
+  "secondary_metric": "roc_auc",
+  "seeds": [0, 1, 2],
+  "seed_sd_definition": "sample_sd_ddof1_over_3_per_seed_12_direction_means",
+  "aggregation": "paired_seed_mean_per_direction_then_equal_weight_12_directions_plus_0_to_123_and_unlabeled_polarity_extremes",
+  "polarity_rule": {
+    "node_statistic": "mean_num_nodes",
+    "edge_statistic": "mean_canonical_undirected_edges",
+    "tie_break": "smaller_domain_id_first",
+    "flat_condition": "all_4_domain_means_equal_sets_flat_unsupported",
+    "compression_extreme": "d_max_to_d_min",
+    "expansion_extreme": "d_min_to_d_max"
+  },
+  "decision_matrix": {
+    "units": "exact_rational_rates_in_0_to_1",
+    "evaluation_order": "first_match",
+    "precedence": [
+      "PATH_1_DOMAIN_HOP_TTA",
+      "PATH_1_INSTANCE_HOP_ROUTING",
+      "KILL_DISCRETE_HOP_MENU_PIVOT",
+      "MIXED_SIGNAL_INSPECT"
+    ],
+    "indeterminate_on_single_class_target": true,
+    "path1_domain": {
+      "quantifier": "exists_single_family_E_in_multihop_expert_family_order",
+      "all_of": [
+        {
+          "any_of": [
+            {"op": "count_benchmarks_ge", "metric": "S_E_b", "threshold": "2/100", "min_count": 4},
+            {"op": "mean_6_benchmarks_ge", "metric": "S_E_b", "threshold": "2/100"}
+          ]
+        },
+        {"op": "mean_6_benchmarks_ge", "metric": "U_adapt_E_b", "threshold": "1/100"},
+        {"op": "mean_6_benchmarks_ge", "metric": "A_E_b", "threshold": "1/100"},
+        {"op": "mean_6_benchmarks_ge", "metric": "C_E_b", "threshold": "5/1000"},
+        {"op": "count_benchmarks_gt", "metric": "V_E_b", "threshold": "0", "min_count": 4}
+      ]
+    },
+    "path1_instance": {
+      "quantifier": "exists_single_family_E_in_multihop_expert_family_order",
+      "min_same_benchmarks": 4,
+      "per_benchmark_all_of": [
+        {"op": "ge", "metric": "G_E_b", "threshold": "5/100"},
+        {"op": "ne", "metric": "extreme_polarity_b", "value": "flat_unsupported"},
+        {
+          "op": "all_extremes_and_hops_ge",
+          "extremes": ["compression_extreme", "expansion_extreme"],
+          "hops": [1, 3],
+          "event": "sole_correct_uniform_rescue_pooled_over_3_seeds_div_pooled_disagreements",
+          "zero_denominator_result": false,
+          "threshold": "3/100"
+        }
+      ]
+    },
+    "kill_discrete_menu": {
+      "scope_disclaimer": "discrete_232_float64_raw_margin_menu_on_tested_frozen_experts_only",
+      "any_of": [
+        {
+          "clause": "A",
+          "quantifier": "for_all_families_E",
+          "min_benchmarks": 4,
+          "per_benchmark_any_of": [
+            {"op": "lt", "metric": "U_adapt_E_b", "threshold": "5/1000"},
+            {
+              "op": "not_null_and_ge",
+              "metric": "R_src_share_E_b_ratio_of_means",
+              "threshold": "80/100"
+            }
+          ]
+        },
+        {
+          "clause": "B",
+          "op": "count_benchmarks_where_all_families_satisfy",
+          "predicate": {"op": "le", "metric": "V_E_b", "threshold": "0"},
+          "min_count": 4
+        }
+      ]
+    },
+    "fallback": "MIXED_SIGNAL_INSPECT"
+  },
+  "failure_policy": "missing_source_train_class_or_insufficient_source_size_or_nonfinite_loss_or_margin_or_stats_raises_hard_error; single_class_val_records_null_auc_and_continues_count_ce_selection; single_class_target_halts_auc_decisions_as_indeterminate; any_bundle_or_storage_or_landlock_or_freeze_or_rescore_failure_halts_pipeline; confirm_pool_remains_100pct_sealed"
+}

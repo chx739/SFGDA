@@ -2,46 +2,35 @@
 
 **Source-Free Graph Domain Adaptation · 无源图域适应**
 
-本仓库研究源数据不可访问时，如何将已有模型迁移到新的图数据分布。当前处于研究范围界定阶段。任务粒度、数据集、算法、主指标、基线与结果展示方式均待确定，尚未运行实验。
+本仓库研究**图级闭集分类（Graph-Level Closed-Set Binary Classification）**在源数据不可访问、目标端严格无标签（`K=0`）条件下的无源图域适应方法。全部正式实验遵循统一的[无源协议](docs/source_free_protocol.md)与[实验 SOP](docs/experiment_sop.md)：预注册设计 + 独立 Codex 逐行源码复核 `PASS` + 仓库外只读批准凭证 + Linux Landlock 角色隔离 + 联合 `BLIND FREEZE` + 独立双次逐字节复算 **`rescored=True`**。
 
-## 从这里开始
+## 研究进展总览（v1 → v3）
 
-- 新会话先读[项目交接](HANDOFF.md)和[协作约定](AGENTS.md)。
-- 确定研究设定时，用[无源协议](docs/source_free_protocol.md)列出模型提供方能交付什么、适配进程能看什么、评价由谁执行。
-- 对照方法按[基线登记](docs/baseline.md)核对原文、实现和可比性，再确定展示形式。
-- 开始实验前，按[实验 SOP](docs/experiment_sop.md)完成预注册、独立复核和批准。运行分工与资源使用见[会话分工](docs/agent_workflow.md)和[运维基线](docs/infra_autodl_orca.md)。
+默认外部对比基线为 **USBD（KDD '26）**（详见[基线登记](docs/baseline.md)）。开发基准为 `Mutagenicity` / `NCI1` / `PROTEINS`（Node & Edge，12 方向）；独立确认池 **`FRANKENSTEIN`（Node/Edge）、`ogbg-molhiv`（Node/Edge）、`DD`（Node）**至今保持 **100% 封锁零接触**。
 
-## 通用读图与测评
+| 版本 | 核心思想与方法 | 评测范围与搜索规模 | 独立复核与复算 | 核心实证结论 | 文档与报告入口 |
+|---|---|---|---|---|---|
+| **[SFGDA-v1](experiments/SFGDA-v1/README.md)** | 保度 2-edge 交换恢复可识别任务相关度量 $M$ + 源端 OOF 净纠错率 $\widehat\rho$ 校准 | `Mutagenicity` N/E（5 种子）；$\rho$ 源端网格、$d\in\{4,8\}$、9 项消融 | **PASS**（44/44）· **`rescored=True`** | H1/H2 方向成立，但主方法 `50.95%/53.31%` 目标端净收益 `+0.00/+0.25` 触发止损；揭示冻结 BN + `mean`-pool 拖累与快捷势增益（`58.14%/57.44%`） | [Idea](experiments/SFGDA-v1/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v1/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v1/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v1/reports/ANALYSIS.md) |
+| **[SFGDA-v1.1](experiments/SFGDA-v1.1/README.md)** | 3 层 `sum`-pool GIN 骨干 + TT-BN + 温度解耦几何 $\bar M$ + 覆盖残差门控 IM 自训练 | `Mutagenicity` N/E（5 种子）；11 变体 + $d\in\{4,8\}$ 诊断 | **PASS**（61/61）· **`rescored=True`** | 骨干升级使 `plain_source_gin` 跃至 **`70.24%/68.83%`**；证伪全量 TT-BN（`-4.30/-2.07`）与残差门控 IM（`67.35%/67.95%` 劣于纯置信门控），止损暂停 | [Idea](experiments/SFGDA-v1.1/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v1.1/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v1.1/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v1.1/reports/ANALYSIS.md) |
+| **[SFGDA-v2](experiments/SFGDA-v2/README.md)** | 尺度解耦双路径 GIN（拷贝不变 + 广延）+ 先验敏感性成对下界选择器 `P3-Gate` | `Mutagenicity` N/E（5 种子）；1,001 点离散先验集、27 项对照 | **PASS**（63/63）· **`rescored=True`** | 定理 1 4× 拷贝 `0.00%` 翻转精确成立；`P3-Gate` 0/120 触发（跨 3.7× 规模凸包覆盖仅 6.7%/10%）；意外发现零增参多跳 `JK` 对照登顶 **`71.33%/70.22%`**（AUC **`78.13%/77.19%`**） | [Idea](experiments/SFGDA-v2/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v2/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v2/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v2/reports/ANALYSIS.md) |
+| **[SFGDA-v2.1](experiments/SFGDA-v2.1/README.md)** | 6 基准纯净底座 6 格架构/读出尺度定标 + 232 点严格嵌套离散菜单多跳上限诊断 | `Mutagenicity`/`NCI1`/`PROTEINS` N/E（6 基准 × 3 种子）；14 模型 + 232 点离散菜单 | **PASS**（47/47）· **`rescored=True`** | 裁决 **`PATH_1_DOMAIN_HOP_TTA`**（`hop3_shared_sum` / `solo_hop_sum` 均 `6/6` 胜 `BestFrozen`）；揭示等参 `mean+sum` 6/6 胜 `plain_last_sum`、纯 `mean` 在 `NCI1`/`PROTEINS` 崩塌、膨胀 `3→0` 置零第 3 跳规律 | [Idea](experiments/SFGDA-v2.1/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v2.1/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v2.1/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v2.1/reports/ANALYSIS.md) |
+| **[SFGDA-v3](experiments/SFGDA-v3/README.md)** | `SpecShift-GDA`：共享 3 层 GIN 6 头（Scale×Hop）+ 无监督谱共识 + 嵌套 OOF Soft-BBSE | 全量 6 开发基准（5 种子，2,640 拟合 + **147 格点全量超参搜索** 52,920 评测 + 8 对照） | **PASS**（27/27+7/7+1/1）· **`rescored=True`** | 门控 **`HOLD_DEV_STOP`**（`V3 默认` `64.25%` 败于 `ens6` 求逆分母坍塌与单干梯度干扰）；147 格点 `V3 统一最优` `rawprob_sum + bayes_logit` 达 **`66.56%`**（AUC **`70.49%`**）且 6/6 大降先验 MAE；读盘探针 `dualenc` 达 `67.22%`（`0→123` 4/4 胜 USBD `68.02%` vs `66.64%`），并钉死完全冻结编码器在 `NCI1 0→3` 上 `55.6%` AUC 天花板 | [Idea](experiments/SFGDA-v3/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v3/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v3/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v3/reports/ANALYSIS.md) |
 
-[使用说明与代码示例](docs/data_io.md) · [库源码](sfgda/) · [测试与复核范围](tests/README.md)
+完整台账见 [experiments/README.md](experiments/README.md)。
 
-- 用 [TU 与 OGB 读取器](sfgda/graphs.py)加载原始结构及获准特征，按[已校验划分](sfgda/splits.py)生成[单域无类别分片](sfgda/domain.py)。
-- [预测交接](sfgda/predictions.py)核对任务、编号顺序和摘要。[独立评分](sfgda/evaluation.py)与[指标汇总](sfgda/metrics.py)提供二分类评价及配对种子、方向汇总。只在正式授权后由隔离进程读取真实类别。
-- 这些组件提供可选接口，不预设首项研究的主指标、基线或展示形式。原始数据和模型由实验另行登记。
+## 仓库结构与流程文档
 
-## 候选数据划分
+- **协作与流程**：[项目交接](HANDOFF.md) · [协作约定](AGENTS.md) · [实验 SOP](docs/experiment_sop.md) · [无源协议](docs/source_free_protocol.md) · [基线登记](docs/baseline.md) · [会话分工](docs/agent_workflow.md) · [运维基线](docs/infra_autodl_orca.md)
+- **通用读图与测评库**：[使用说明](docs/data_io.md) · [库源码](sfgda/) · [测试与复核范围](tests/README.md)（31 项共享合成单测与索引校验通过，含 TU/OGB 读取器、Landlock 隔离、盲预测交接与配对聚合评分）
+- **候选数据划分（[`data/`](data/README.md)）**：仅含公开数据集的 4 域划分索引（`node_*` 按节点数、`idx_*` 按边数；不含原始图、标签或检查点）：
 
-[`data/`](data/README.md) 只含公开数据集的图编号索引，未包含原始图、标签或模型。每组有 4 个域，文件名末尾的编号为 0–3。`node_*` 按节点数划分，`idx_*` 按边数划分。
+| 数据集 | 节点数划分 | 边数划分 | 当前阶段定位 |
+|---|---|---|---|
+| `Mutagenicity` | 有 | 有 | Phase 1 开发集（v1–v3 已测） |
+| `NCI1` | 有 | 有 | Phase 1 开发集（v2.1, v3 已测） |
+| `PROTEINS` | 有 | 有 | Phase 1 开发集（v2.1, v3 已测） |
+| `FRANKENSTEIN` | 有 | 有 | **Phase 2 独立确认池（100% 封锁）** |
+| `ogbg-molhiv`（`molhiv`） | 有 | 有 | **Phase 2 独立确认池（100% 封锁）** |
+| `DD` | 有 | 未提供 | **Phase 2 独立确认池（100% 封锁）** |
 
-| 数据集 | 节点数划分 | 边数划分 |
-|---|---|---|
-| Mutagenicity | 有 | 有 |
-| NCI1 | 有 | 有 |
-| PROTEINS | 有 | 有 |
-| FRANKENSTEIN | 有 | 有 |
-| DD | 有 | 未提供 |
-| ogbg-molhiv（文件名用 `molhiv`） | 有 | 有 |
-
-这些索引只作候选资源。使用前核对原始数据版本、图的排列顺序、域定义和基线协议。由获准的数据准备进程按需划分，适配进程只接收协议允许的目标输入。
-
-## 当前进度
-
-| 工作 | 状态 |
-|---|---|
-| 通用数据与测评组件 | 31 项合成测试与索引检查通过，独立源码复核通过 |
-| 研究范围与文献证据 | 待界定 |
-| 适配权限与模型交付清单 | 有协议草案，待逐项确认 |
-| 主基线与复现方案 | 待选择 |
-| [首个实验 SFGDA-v1](experiments/SFGDA-v1/README.md) | 预留目录，未预注册、未运行 |
-
-[实验台账](experiments/README.md)记录每个版本的证据与状态。新版本从[实验模板](experiments/_template/README.md)开始。
+新实验版本请从 [experiments/_template](experiments/_template/README.md) 初始化。

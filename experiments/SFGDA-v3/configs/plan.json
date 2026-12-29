@@ -1,0 +1,263 @@
+{
+  "version": "SFGDA-v3",
+  "revision": "R3",
+  "status": "r3_locked_for_tier1_implementation",
+  "method_name": "SpecShift-GDA",
+  "protocol_category": "source_controlled_sfgda_with_aggregate_class_statistics",
+  "research_question": "Under K=0 single-source graph domain adaptation with severe node/edge size shifts, can a single shared 3-layer GIN Scale-x-Hop backbone paired with target-RMS spectral consensus and fixed-source-scale nested-OOF Soft-BBSE prior calibration decouple structural covariate shift from structure-coupled label shift and improve accuracy without degrading float64 ROC-AUC?",
+  "task": "closed_set_binary_graph_classification",
+  "domain_definition": "single_source_4_domain_node_and_edge_partitions_12_directed_pairs",
+  "evaluation_unit": "graph",
+  "default_external_baseline": {
+    "name": "USBD (KDD 2026)",
+    "permission_track": "separate_synthetic_basis_k20_track",
+    "published_context_only_until_same_split_repro": true,
+    "unpublished_cells_display": "dash_no_extrapolation",
+    "table_delta_attribution_primary": "V3_default"
+  },
+  "source_model": {
+    "origin": "single_shared_biased_3layer_gin_scale_hop_bank_with_nested_5fold_oof_calibration",
+    "access_mode": "frozen_whitebox_parameters_and_15_oof_calibration_scalars",
+    "allowed_fields_by_model": {
+      "specshift_shared": [
+        "model_state_dict",
+        "input_spec",
+        "calibration_descriptor",
+        "config",
+        "sha256_manifest"
+      ],
+      "dualenc_scalehop": [
+        "model_state_dict",
+        "input_spec",
+        "calibration_descriptor",
+        "config",
+        "sha256_manifest"
+      ],
+      "plain_last_sum": [
+        "model_state_dict",
+        "input_spec",
+        "config",
+        "sha256_manifest"
+      ],
+      "plain_jk_mean_sum": [
+        "model_state_dict",
+        "input_spec",
+        "config",
+        "sha256_manifest"
+      ]
+    },
+    "calibration_descriptor_scalars_by_roster": {
+      "specshift_shared_phase1_grid": {
+        "fields": ["pi_s", "oof_head_rms_6", "ens6_4scalars", "sum3_4scalars"],
+        "total_scalars": 15
+      },
+      "dualenc_scalehop_phase1_default": {
+        "fields": ["pi_s", "oof_head_rms_6", "ens6_4scalars"],
+        "total_scalars": 11
+      },
+      "specshift_shared_phase2_confirm": "11 scalars if locked V3_DevBest uses ens6 else 15 scalars"
+    },
+    "source_samples_during_adaptation": false,
+    "source_labels_during_adaptation": false,
+    "synthetic_source_graphs_delivered": 0
+  },
+  "target_access": {
+    "label_budget_for_adaptation": 0,
+    "visibility": "batch_unlabeled_target_domain_shard",
+    "target_backprop_steps": 0,
+    "state_reset": "explicit_per_task_and_seed_reset"
+  },
+  "dataset_registrations": {
+    "phase1_dev": [
+      {
+        "dataset": "Mutagenicity",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "classes": [0, 1],
+        "primary_metric": "accuracy"
+      },
+      {
+        "dataset": "NCI1",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "classes": [0, 1],
+        "primary_metric": "accuracy"
+      },
+      {
+        "dataset": "PROTEINS",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "classes": [1, 2],
+        "primary_metric": "accuracy"
+      }
+    ],
+    "phase2_confirm_sealed": [
+      {
+        "dataset": "FRANKENSTEIN",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_attributes"],
+        "attribute_kind": "continuous_source_zscore",
+        "classes": "ascending_official_tu_label_codes_min_to_0_max_to_1_pinned_before_phase2_open",
+        "primary_metric": "accuracy",
+        "sealed": true
+      },
+      {
+        "dataset": "ogbg-molhiv",
+        "shifts": ["node", "edge"],
+        "loader": "load_ogb",
+        "fields": ["node_attributes"],
+        "attribute_kind": "multicolumn_integer_source_vocab",
+        "classes": [0, 1],
+        "primary_metric": "roc_auc",
+        "sealed": true
+      },
+      {
+        "dataset": "DD",
+        "shifts": ["node"],
+        "unavailable_shifts": ["edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "classes": [1, 2],
+        "primary_metric": "accuracy",
+        "sealed": true
+      }
+    ]
+  },
+  "architecture_and_hyperparams": {
+    "backbone": "GIN_biased_v21_exact",
+    "num_layers": 3,
+    "hidden_dim": 128,
+    "dropout": 0.0,
+    "exact_param_counts": {
+      "specshift_shared": "128*F + 284684",
+      "plain_last_sum": "128*F + 116994",
+      "plain_jk_mean_sum": "128*F + 116994",
+      "dualenc_scalehop": "256*F + 368140"
+    },
+    "heads": [
+      "sum_hop1", "sum_hop2", "sum_hop3",
+      "mean_hop1", "mean_hop2", "mean_hop3"
+    ],
+    "aux_loss_weight": 1.0,
+    "oof_outer_folds_max": 5,
+    "oof_inner_val_fraction": 0.10,
+    "oof_inner_val_per_class_count_rule": "max(1, floor(0.10 * n_c))",
+    "min_examples_per_class_stop": 2,
+    "median_epoch_tie_rule": "exact_integer_floor_half_sum_for_even_k",
+    "val_selection_tie_break_all_models": ["max_exact_val_correct", "min_val_ce", "min_epoch"],
+    "drop_singleton_batch": true,
+    "optimizer": {"name": "Adam", "lr": 0.001, "weight_decay": 1e-12, "betas": [0.9, 0.999], "eps": 1e-8},
+    "rng_streams_per_seed": {
+      "base": "seed*10007 + (101, 202, 303, 404) for trunk_s, head_s, split_s, shuf_s",
+      "outer_split": "split_s",
+      "inner_split_fold_k": "split_s + 1000*(k+1)",
+      "batch_shuffle_fold_k_epoch_e": "shuf_s + 1000*k + e (refit uses k=5)"
+    },
+    "source_max_epochs": 100,
+    "batch_size": 32,
+    "bcts_beta_bounds": [0.05, 20.0],
+    "bcts_ridge_eta": 1e-4,
+    "bcts_intercept_tol": 1e-12,
+    "prior_branch_scale": "fixed_source_oof_rms_max_sm_eps",
+    "ranking_branch_scale": "target_rms_zeroed_below_eps",
+    "prior_clip_bounds": [0.05, 0.95],
+    "bbse_min_delta_s": 0.10,
+    "rank1_box_bounds": [0.0, 0.5],
+    "rank1_starts": [
+      "rowsum_sqrt_clipped",
+      "top_eigenspace_tol_1e-12_ones_projection_nonneg_unit_scaled_sqrt_lambda1_clipped_else_0.25",
+      "const_0.25"
+    ],
+    "rank1_fallback_chain": ["rank1_offdiag_sum_gt_eps", "offdiag_rowsum_sum_gt_eps", "uniform_1_over_6"],
+    "rank1_cd_sweeps": 200,
+    "rank1_coord_order": [0, 1, 2, 3, 4, 5],
+    "quantile_method": "sorted_zero_based_linear_interpolation",
+    "decision_rule": "float64_score_ge_0",
+    "roc_auc_score_source": "frozen_float64_s_spec_per_ranking_key",
+    "eps": 1e-12
+  },
+  "trained_models": {
+    "phase1": ["specshift_shared", "plain_last_sum", "plain_jk_mean_sum", "dualenc_scalehop"],
+    "phase2": ["specshift_shared", "plain_last_sum", "plain_jk_mean_sum"]
+  },
+  "primary_method_default": {
+    "model": "specshift_shared",
+    "cov_mode": "offdiag_rowsum",
+    "alpha_spec": 1.0,
+    "prior_source": "ens6",
+    "lambda_prior": 1.0,
+    "cal_mode": "quantile"
+  },
+  "target_controls": {
+    "ctrl_frozen_raw_6unif": "raw_unnormalized_mean_of_6_heads_zero_target_stats",
+    "ctrl_frozen_6unif": "grid_key(none, 0.0, none, 0.0, identity)",
+    "ctrl_spec_only": "grid_key(offdiag_rowsum, 1.0, none, 0.0, identity)",
+    "ctrl_bbse_only": "grid_key(none, 0.0, ens6, 1.0, quantile)",
+    "ctrl_prior_src_match": "grid_key(offdiag_rowsum, 1.0, none, 0.0, quantile)",
+    "ctrl_mlls_em": "matched_s_spec_and_fixed_src_scale_ens6_saerens_em_clip_0.05_0.95_tol_1e-7_max200_quantile",
+    "ctrl_im_simplex": "specshift_shared_tgt_rms_margins_simplex_expgrad_lr0.5_200steps_from_uniform",
+    "ctrl_ttbn_plain": "plain_last_sum_exact_full_target_float64_bn_recompute_single_pass_no_weight_update"
+  },
+  "search": {
+    "scope": "exhaustive_target_side_closed_form_grid_zero_retraining",
+    "ranking_keys_formula": "(none, 0.0) [1] + {offdiag_rowsum, rank1_offdiag, cross_scale} x {0.5, 1.0} [6] = 7",
+    "threshold_keys_formula": "(none, 0.0, identity) [1] + (none, 0.0, {quantile, bayes_logit}) [2] + {ens6, sum3, rawprob_sum} x {0.5, 0.75, 1.0} x {quantile, bayes_logit} [18] = 21",
+    "deduplicated_target_configs": 147,
+    "phase1_grid_evaluations": 52920,
+    "extra_neural_fits_for_search": 0,
+    "phase1_total_neural_fits": 2640,
+    "phase2_total_neural_fits": 1000,
+    "phase1_dev_unified_best_rule": "exact_unrounded_5seed_12dir_6bench_mean_accuracy_tiebreak_roc_auc_then_canonical_tuple_lexicographic",
+    "phase2_confirm_search": "none_evaluate_only_locked_default_and_locked_dev_best_plus_registered_confirm_controls"
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "aggregation": "exact_unrounded_paired_seed_mean_per_direction_then_equal_weight_12_directions_plus_0_to_123_usbd_view",
+  "phase1_release_gate": {
+    "requires_complete_joint_freeze_and_rescored_true": true,
+    "requires_zero_missing_metrics": true,
+    "predicates_all_true_for_release": {
+      "g_beat_plain": {
+        "strict_acc_wins_min": 5,
+        "mean_acc_gain_min": 0.015,
+        "mean_auc_gain_min": 0.010
+      },
+      "g_beat_frozen": {
+        "comparators": ["ctrl_frozen_raw_6unif", "ctrl_frozen_6unif"],
+        "strict_acc_wins_min_each": 5,
+        "mean_acc_gain_min_each": 0.008,
+        "min_single_bench_delta_each": -0.005
+      },
+      "g_beat_competitors": {
+        "strict_mean_acc_gt": ["ctrl_mlls_em", "ctrl_im_simplex"]
+      },
+      "g_prior_recovery": {
+        "benchmarks": ["NCI1_node", "NCI1_edge", "PROTEINS_node", "PROTEINS_edge"],
+        "estimator": "soft_bbse_ens6_eq15a",
+        "mean_mae_reduction_vs_pi_s_min": 0.030
+      }
+    },
+    "non_gating_diagnostics": [
+      "dualenc_scalehop_vs_specshift_shared_gap",
+      "plain_jk_mean_sum_comparison",
+      "h1_to_h4_hypothesis_tables",
+      "conditional_residual_and_saturation_sensitivity"
+    ],
+    "on_pass": "RELEASE_TO_PHASE2",
+    "on_fail": "HOLD_DEV_STOP"
+  },
+  "phase2_confirm_protocol": {
+    "benchmarks": ["FRANKENSTEIN_node", "FRANKENSTEIN_edge", "ogbg-molhiv_node", "ogbg-molhiv_edge", "DD_node"],
+    "evaluated_variants": [
+      "V3_default", "V3_DevBest",
+      "plain_last_sum", "plain_jk_mean_sum",
+      "ctrl_frozen_raw_6unif", "ctrl_frozen_6unif",
+      "ctrl_spec_only", "ctrl_mlls_em", "ctrl_im_simplex"
+    ],
+    "success_rule": "V3_default_beats_plain_last_sum_and_ctrl_frozen_raw_6unif_on_mean_TU_acc_3bench_and_beats_plain_last_sum_with_nonnegative_delta_vs_raw_6unif_on_mean_ogbg_molhiv_roc_auc"
+  },
+  "failure_policy": "class_count_lt_2_aborts; zero_rms_head_zeroed; spectral_sum_le_1e-12_falls_back_per_chain_to_uniform; delta_s_below_0.10_falls_back_to_pi_s; missing_class_target_auc_returns_null; any_isolation_digest_or_rescore_failure_halts_pipeline"
+}
