@@ -1,0 +1,73 @@
+[SELF-CHECK PASS] err_w=1.39e-17, err_perm=7.60e-13, err_cov=7.60e-13
+[PARITY PASS] Mutagenicity_node 0->1 s0 err_frozen=0.00e+00, err_k10cos2=0.00e+00
+Running 360 transfers across 16 CPU workers...
+Finished 360 transfers in 159.2s
+
+================ K10C2 (UNREVIEWED DEV PROBE, 72 TASKS / 360 TRANSFERS) ================
+Method          | 72 Acc/AUC    | 48(MN) Acc/AUC | 24(P) Acc/AUC | MutN/E      | NCI1N/E     | PROTN/E     | vs_ext15      
+s0_frozen       |  68.41/ 71.37 |  71.19/ 76.04  |  62.86/ 62.03 | 73.46/73.40 | 69.94/67.95 | 59.11/66.61 | 29/48 (7.25)
+Ps0_single      |  69.31/ 72.79 |  71.44/ 77.08  |  65.05/ 64.22 | 74.02/74.02 | 70.23/67.50 | 60.98/69.12 | 28/48 (7.00)
+s_avg_shared    |  69.31/ 72.79 |  71.44/ 77.08  |  65.05/ 64.22 | 74.02/74.02 | 70.23/67.50 | 60.98/69.12 | 28/48 (7.00)
+s_match_shared  |  69.31/ 72.79 |  71.45/ 77.08  |  65.05/ 64.22 | 74.03/74.04 | 70.20/67.51 | 60.96/69.14 | 28/48 (7.00)
+s_avg_indep     |  69.21/ 72.76 |  71.28/ 77.00  |  65.08/ 64.28 | 74.02/73.92 | 69.90/67.27 | 60.99/69.17 | 29/48 (7.25)
+s_match_indep   |  69.20/ 72.67 |  71.34/ 76.96  |  64.94/ 64.08 | 74.10/74.02 | 69.96/67.26 | 60.72/69.16 | 29/48 (7.25)
+
+--- PAIRED COMPARISONS [k10c2] (72 tasks) ---
+  s_match_shared  - Ps0_single     [72_all ]: dAcc=+0.002 (W/T/L=26/23/23) | dAUC=-0.002 (W/T/L=32/ 2/38)
+  s_match_shared  - Ps0_single     [48_MN  ]: dAcc=+0.003 (W/T/L=20/11/17) | dAUC=+0.000 (W/T/L=22/ 0/26)
+  s_match_shared  - Ps0_single     [24_PROT]: dAcc=+0.000 (W/T/L= 6/12/ 6) | dAUC=-0.006 (W/T/L=10/ 2/12)
+  s_match_shared  - s_avg_shared   [72_all ]: dAcc=+0.002 (W/T/L=26/23/23) | dAUC=-0.002 (W/T/L=33/ 1/38)
+  s_match_shared  - s_avg_shared   [48_MN  ]: dAcc=+0.003 (W/T/L=20/11/17) | dAUC=-0.000 (W/T/L=22/ 0/26)
+  s_match_shared  - s_avg_shared   [24_PROT]: dAcc=+0.000 (W/T/L= 6/12/ 6) | dAUC=-0.004 (W/T/L=11/ 1/12)
+  s_avg_shared    - Ps0_single     [72_all ]: dAcc=-0.000 (W/T/L= 1/68/ 3) | dAUC=-0.000 (W/T/L=24/11/37)
+  s_match_indep   - Ps0_single     [72_all ]: dAcc=-0.108 (W/T/L=30/ 1/41) | dAUC=-0.125 (W/T/L=28/ 0/44)
+  s_match_indep   - Ps0_single     [48_MN  ]: dAcc=-0.107 (W/T/L=22/ 0/26) | dAUC=-0.117 (W/T/L=20/ 0/28)
+  s_match_indep   - Ps0_single     [24_PROT]: dAcc=-0.111 (W/T/L= 8/ 1/15) | dAUC=-0.140 (W/T/L= 8/ 0/16)
+  s_match_indep   - s_avg_indep    [72_all ]: dAcc=-0.009 (W/T/L=38/ 0/34) | dAUC=-0.096 (W/T/L=30/ 0/42)
+  s_match_indep   - s_avg_indep    [48_MN  ]: dAcc=+0.056 (W/T/L=29/ 0/19) | dAUC=-0.043 (W/T/L=23/ 0/25)
+  s_match_indep   - s_avg_indep    [24_PROT]: dAcc=-0.141 (W/T/L= 9/ 0/15) | dAUC=-0.201 (W/T/L= 7/ 0/17)
+  s_avg_indep     - Ps0_single     [72_all ]: dAcc=-0.099 (W/T/L=26/ 3/43) | dAUC=-0.029 (W/T/L=29/ 0/43)
+  s_match_indep   - s_match_shared [72_all ]: dAcc=-0.110 (W/T/L=31/ 1/40) | dAUC=-0.123 (W/T/L=28/ 0/44)
+
+--- MECHANISM DIAGNOSTICS [k10c2] (mean across 360 transfers) ---
+  mean |T_h - T|_L1/node : shared=0.0093 | indep=0.5940
+  mean RMS(s_match-s_avg): shared=0.0075 | indep=0.2636 | mean RMS(s0)=4.4457
+  ratio RMS(diff)/RMS(s0): shared=0.0022 | indep=0.0695
+  per-hop std(r_h)       : [1.342, 1.853, 2.25, 2.791]
+  per-hop rho_h (shared) : [0.345, 0.366, 0.425, 0.395] (global rho=0.479, gamma=1.300)
+  per-hop rho_h (indep)  : [0.302, 0.349, 0.42, 0.387]
+
+================ K15C1 (UNREVIEWED DEV PROBE, 72 TASKS / 360 TRANSFERS) ================
+Method          | 72 Acc/AUC    | 48(MN) Acc/AUC | 24(P) Acc/AUC | MutN/E      | NCI1N/E     | PROTN/E     | vs_ext15      
+s0_frozen       |  68.41/ 71.37 |  71.19/ 76.04  |  62.86/ 62.03 | 73.46/73.40 | 69.94/67.95 | 59.11/66.61 | 29/48 (7.25)
+Ps0_single      |  69.22/ 72.86 |  71.26/ 77.11  |  65.13/ 64.34 | 74.05/73.99 | 69.91/67.11 | 60.98/69.28 | 30/48 (7.50)
+s_avg_shared    |  69.22/ 72.86 |  71.27/ 77.11  |  65.13/ 64.34 | 74.06/73.99 | 69.91/67.11 | 60.97/69.28 | 30/48 (7.50)
+s_match_shared  |  69.21/ 72.85 |  71.26/ 77.11  |  65.13/ 64.34 | 74.06/73.98 | 69.90/67.09 | 60.99/69.26 | 30/48 (7.50)
+s_avg_indep     |  69.11/ 72.84 |  71.08/ 77.02  |  65.17/ 64.46 | 73.95/73.88 | 69.58/66.92 | 61.13/69.22 | 30/48 (7.50)
+s_match_indep   |  69.11/ 72.76 |  71.14/ 76.98  |  65.05/ 64.31 | 74.04/74.00 | 69.67/66.87 | 60.92/69.18 | 30/48 (7.50)
+
+--- PAIRED COMPARISONS [k15c1] (72 tasks) ---
+  s_match_shared  - Ps0_single     [72_all ]: dAcc=-0.007 (W/T/L=24/21/27) | dAUC=-0.003 (W/T/L=29/ 0/43)
+  s_match_shared  - Ps0_single     [48_MN  ]: dAcc=-0.009 (W/T/L=16/12/20) | dAUC=-0.001 (W/T/L=17/ 0/31)
+  s_match_shared  - Ps0_single     [24_PROT]: dAcc=-0.003 (W/T/L= 8/ 9/ 7) | dAUC=-0.008 (W/T/L=12/ 0/12)
+  s_match_shared  - s_avg_shared   [72_all ]: dAcc=-0.007 (W/T/L=22/22/28) | dAUC=-0.003 (W/T/L=30/ 1/41)
+  s_match_shared  - s_avg_shared   [48_MN  ]: dAcc=-0.010 (W/T/L=15/12/21) | dAUC=-0.001 (W/T/L=18/ 0/30)
+  s_match_shared  - s_avg_shared   [24_PROT]: dAcc=-0.000 (W/T/L= 7/10/ 7) | dAUC=-0.007 (W/T/L=12/ 1/11)
+  s_avg_shared    - Ps0_single     [72_all ]: dAcc=-0.000 (W/T/L= 5/64/ 3) | dAUC=-0.000 (W/T/L=27/ 8/37)
+  s_match_indep   - Ps0_single     [72_all ]: dAcc=-0.107 (W/T/L=28/ 1/43) | dAUC=-0.096 (W/T/L=32/ 0/40)
+  s_match_indep   - Ps0_single     [48_MN  ]: dAcc=-0.120 (W/T/L=21/ 0/27) | dAUC=-0.130 (W/T/L=21/ 0/27)
+  s_match_indep   - Ps0_single     [24_PROT]: dAcc=-0.081 (W/T/L= 7/ 1/16) | dAUC=-0.029 (W/T/L=11/ 0/13)
+  s_match_indep   - s_avg_indep    [72_all ]: dAcc=-0.000 (W/T/L=33/ 4/35) | dAUC=-0.077 (W/T/L=28/ 0/44)
+  s_match_indep   - s_avg_indep    [48_MN  ]: dAcc=+0.062 (W/T/L=25/ 1/22) | dAUC=-0.042 (W/T/L=20/ 0/28)
+  s_match_indep   - s_avg_indep    [24_PROT]: dAcc=-0.126 (W/T/L= 8/ 3/13) | dAUC=-0.148 (W/T/L= 8/ 0/16)
+  s_avg_indep     - Ps0_single     [72_all ]: dAcc=-0.106 (W/T/L=23/ 5/44) | dAUC=-0.019 (W/T/L=32/ 0/40)
+  s_match_indep   - s_match_shared [72_all ]: dAcc=-0.100 (W/T/L=28/ 4/40) | dAUC=-0.093 (W/T/L=31/ 0/41)
+
+--- MECHANISM DIAGNOSTICS [k15c1] (mean across 360 transfers) ---
+  mean |T_h - T|_L1/node : shared=0.0109 | indep=0.5618
+  mean RMS(s_match-s_avg): shared=0.0089 | indep=0.2493 | mean RMS(s0)=4.4457
+  ratio RMS(diff)/RMS(s0): shared=0.0026 | indep=0.0659
+  per-hop std(r_h)       : [1.342, 1.853, 2.25, 2.791]
+  per-hop rho_h (shared) : [0.381, 0.405, 0.468, 0.437] (global rho=0.529, gamma=1.479)
+  per-hop rho_h (indep)  : [0.335, 0.388, 0.464, 0.431]
+ALL_V4_PROBE_DONE
