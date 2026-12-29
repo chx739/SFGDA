@@ -1,0 +1,465 @@
+{
+  "version": "SFGDA-v3.1",
+  "revision": "R2",
+  "status": "r2_revised_pending_codex_design_review",
+  "method_name": "SpecRFF-GDA",
+  "protocol_category": "exemplar_free_parametric_sfgda_with_closed_form_manifold_smoothing",
+  "research_question": "Under the trusted-provider exemplar-free K=0 single-source graph domain adaptation protocol without target backpropagation, can a unified multi-scale multi-hop Random Fourier Graph Kernel augmented with direct 0/1-hop linear mean features and label-free Rayleigh-adaptive Random-Walk Laplacian manifold smoothing outperform frozen source kernels, symmetric Laplacian smoothing, linear baselines, and historical deep GNN reference bars across discrete and high-dimensional continuous graph modalities?",
+  "task": "closed_set_binary_graph_classification",
+  "domain_definition": "single_source_4_domain_node_and_edge_partitions_12_directed_pairs",
+  "source_training_subset_policy": "entire_current_source_domain_no_validation_no_oof_no_target_dependent_choice",
+  "evaluation_unit": "graph",
+  "default_external_baseline": {
+    "name": "USBD (KDD 2026)",
+    "permission_track": "separate_synthetic_basis_k20_track",
+    "published_context_only_until_same_split_repro": true,
+    "published_scope": "Mutagenicity_and_NCI1_node_edge_0_to_123_12_cells_only",
+    "win_count_display_per_column": "x_over_3_published_cells",
+    "unpublished_cells_display": "dash_no_extrapolation",
+    "table_delta_attribution_primary": "V31_default"
+  },
+  "historical_same_split_gnn_reference": {
+    "source_run": "SFGDA-v3/sfgda-v3-phase1-01",
+    "report_sha256": "60d44964b4aa3c8b1c53b423c6f0292c0229e885c1ff8c5cbf414a3a10e61663",
+    "summary_sha256": "022637fe5ad373d6221a1ef2cead8826178110d449a642cb76fdb337ae2b6924",
+    "analysis_sha256": "20a549147e199b096f7de4cda8e66aa710fcf7afc0836647bbec1cb575248b49",
+    "rescored": true,
+    "same_split_parity_requires_verified_index_digest_match": true,
+    "rounding_rule": "6_decimal_places_from_analysis_json_six_benchmark_overall_arithmetic_mean",
+    "note": "User explicitly elected not to retrain 100-epoch GNN baselines in SFGDA-v3.1; official SFGDA-v3 Phase 1 rescored=True 6-bench means serve as pinned historical reference bars only (different architecture, budget, and optimization; no paired significance claim).",
+    "analysis_key_map": {
+      "plain_last_sum": "plain_last_sum",
+      "plain_jk_mean_sum": "plain_jk_mean_sum",
+      "dualenc_scalehop_raw": "dualenc_scalehop/ctrl_frozen_raw_6unif",
+      "V3_default": "V3_default",
+      "V3_DevBest": "grid/none/0.0/rawprob_sum/1.0/bayes_logit",
+      "ctrl_ttbn_plain": "ctrl_ttbn_plain",
+      "ctrl_im_simplex": "ctrl_im_simplex",
+      "ctrl_mlls_em": "ctrl_mlls_em"
+    },
+    "pinned_6bench_means": {
+      "plain_last_sum": {"accuracy": 0.642161, "roc_auc": 0.678568},
+      "plain_jk_mean_sum": {"accuracy": 0.663297, "roc_auc": 0.695138},
+      "dualenc_scalehop_raw": {"accuracy": 0.662606, "roc_auc": 0.709559},
+      "V3_default": {"accuracy": 0.642535, "roc_auc": 0.702009},
+      "V3_DevBest": {"accuracy": 0.665621, "roc_auc": 0.704928},
+      "ctrl_ttbn_plain": {"accuracy": 0.603327, "roc_auc": 0.681415},
+      "ctrl_im_simplex": {"accuracy": 0.639488, "roc_auc": 0.688644},
+      "ctrl_mlls_em": {"accuracy": 0.658942, "roc_auc": 0.702009}
+    }
+  },
+  "source_model": {
+    "package_schema_version": "sfgda_v31_pkg_v1",
+    "origin": "exemplar_free_multiscale_multihop_rff_plus_linear_sgc_exact_primal_logreg",
+    "access_mode": "frozen_parametric_weights_input_spec_and_scalar_scales_zero_source_exemplars_under_trusted_provider_protocol",
+    "privacy_scope_note": "Zero delivered source graphs, rows, node embeddings, X_S, or dual alpha under the trusted-provider protocol; learned weights, vocabularies, and aggregate scalars are model parameters/statistics with no differential privacy or non-reconstruction guarantee.",
+    "recursive_schema_strict_reject_extra_and_duplicate_keys": true,
+    "reject_pickle_or_object_or_noncontiguous_views": true,
+    "training_receipts_external_to_package": true,
+    "allowed_top_level_fields_by_model": {
+      "specrff_main": [
+        "schema_version",
+        "model_id",
+        "input_spec",
+        "encoder_spec",
+        "rff_spec",
+        "primal_w",
+        "primal_b",
+        "config",
+        "sha256_manifest"
+      ],
+      "ctrl_rff_narrow": [
+        "schema_version",
+        "model_id",
+        "input_spec",
+        "encoder_spec",
+        "rff_spec",
+        "primal_w",
+        "primal_b",
+        "config",
+        "sha256_manifest"
+      ],
+      "ctrl_lin_sgc": [
+        "schema_version",
+        "model_id",
+        "input_spec",
+        "target_encoder_spec",
+        "primal_w",
+        "primal_b",
+        "config",
+        "sha256_manifest"
+      ]
+    },
+    "nested_field_contracts": {
+      "input_spec": {
+        "required_keys": ["kind", "input_dim", "degree_features_dim"],
+        "categorical_vocab_keys": ["num_columns", "vocab_tokens"],
+        "continuous_zscore_keys": ["raw_dim", "mean", "std"],
+        "std_floor": 1e-6,
+        "forbid_counts_rows_gids": true
+      },
+      "encoder_spec": {
+        "exact_keys": ["seed", "dim", "eps_hop", "tanh_gain", "bias_scale", "scales", "med_ds"],
+        "scales_len": 4,
+        "scales_floor": 1e-6,
+        "med_ds_len": 4,
+        "med_ds_floor": 1e-4
+      },
+      "target_encoder_spec": {
+        "models_allowed": ["ctrl_lin_sgc"],
+        "exact_keys": ["seed", "dim", "eps_hop", "tanh_gain", "bias_scale", "scales"],
+        "scales_len": 4,
+        "scales_floor": 1e-6,
+        "forbid_med_ds_and_rff_spec": true,
+        "forbidden_for_variant": "ctrl_lin_sgc/raw",
+        "label_free_source_nodes_parity_with_main_required": true
+      },
+      "rff_spec": {
+        "exact_keys": ["bands", "include_linear_sgc"]
+      },
+      "primal_w": {
+        "dtype": "float64",
+        "owned_contiguous_exact_nbytes": true,
+        "length_formula_by_model": {
+          "specrff_main": "4096 + 2 * input_dim",
+          "ctrl_rff_narrow": "4096",
+          "ctrl_lin_sgc": "2 * input_dim"
+        }
+      },
+      "primal_b": {
+        "dtype": "float64",
+        "scalar_finite": true
+      },
+      "config": {
+        "exact_keys": [
+          "version",
+          "revision",
+          "model_id",
+          "seed",
+          "dtype",
+          "logreg_l2_reg",
+          "logreg_intercept_penalized",
+          "include_linear_sgc"
+        ]
+      }
+    },
+    "source_samples_during_adaptation": false,
+    "source_node_embeddings_during_adaptation": false,
+    "source_labels_during_adaptation": false,
+    "synthetic_source_graphs_delivered": 0
+  },
+  "target_access": {
+    "label_budget_for_adaptation": 0,
+    "visibility": "single_batch_unlabeled_target_domain_shard_with_gids_for_ordering",
+    "target_backprop_steps": 0,
+    "state_reset": "explicit_per_task_and_seed_reset",
+    "roles": ["preparer", "source_provider", "blind_adapter", "coordinator", "independent_scorer"]
+  },
+  "dataset_registrations": {
+    "phase1_dev": [
+      {
+        "dataset": "Mutagenicity",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "attribute_kind": "categorical_vocab",
+        "classes": [0, 1],
+        "primary_metric": "accuracy"
+      },
+      {
+        "dataset": "NCI1",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "attribute_kind": "categorical_vocab",
+        "classes": [0, 1],
+        "primary_metric": "accuracy"
+      },
+      {
+        "dataset": "PROTEINS",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "attribute_kind": "categorical_vocab",
+        "classes": [1, 2],
+        "primary_metric": "accuracy"
+      }
+    ],
+    "phase2_confirm_sealed": [
+      {
+        "dataset": "FRANKENSTEIN",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_attributes"],
+        "attribute_kind": "continuous_zscore",
+        "classes": "ascending_official_tu_label_codes_min_to_0_max_to_1_pinned_in_phase2_approval_before_open",
+        "primary_metric": "accuracy",
+        "sealed": true
+      },
+      {
+        "dataset": "ogbg-molhiv",
+        "shifts": ["node", "edge"],
+        "loader": "load_ogb",
+        "fields": ["node_attributes"],
+        "attribute_kind": "categorical_vocab",
+        "classes": [0, 1],
+        "primary_metric": "roc_auc",
+        "sealed": true
+      },
+      {
+        "dataset": "DD",
+        "shifts": ["node"],
+        "unavailable_shifts": ["edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "attribute_kind": "categorical_vocab",
+        "classes": [1, 2],
+        "primary_metric": "accuracy",
+        "sealed": true
+      }
+    ]
+  },
+  "architecture_and_hyperparams": {
+    "dtype": "float64",
+    "native_float64_preprocessing": true,
+    "graph_chunk_size": 2048,
+    "node_tile_cap": 32768,
+    "similarity_row_block_size": 2048,
+    "forbid_dense_node_adjacency_and_dense_target_affinity": true,
+    "encoder_dim": 128,
+    "num_hops": 4,
+    "hop_indices": [0, 1, 2, 3],
+    "eps_hop": 0.314159265,
+    "tanh_gain": 1.5,
+    "bias_scale": 0.25,
+    "rms_scale_floor": 1e-6,
+    "rms_aggregation": "exact_global_sum_sq_over_D_times_total_nodes_never_chunk_mean",
+    "med_dist_subsample_cap": 512,
+    "med_dist_subsample_rule": "global_gid_then_local_node_order_floor_j_times_N_minus_1_over_511",
+    "med_dist_nz_sq_tol": 1e-8,
+    "med_dist_stat": "midpoint_median_of_strictly_positive_squared_distances_then_sqrt",
+    "med_dist_floor": 1e-4,
+    "med_dist_empty_fallback": 1.0,
+    "rff_bands_main": [[0.15, 512], [0.50, 256], [1.50, 256]],
+    "rff_bands_narrow": [[0.15, 1024]],
+    "target_affinity_rff_bands": [[0.20, 256], [0.80, 256]],
+    "target_affinity_rff_total_width_per_hop": 512,
+    "target_affinity_rff_scale": "sqrt(2 / 512)",
+    "target_affinity_rff_plus_lin_weighting_note": "8 unit-normalized RFF sum/mean blocks plus 2 unit-normalized target-centered 0/1-hop direct blocks (8/10 vs 2/10 when all 10 active), followed by final unit L2 norm",
+    "unit_norm_zero_cutoff": 1e-12,
+    "include_linear_sgc_main": true,
+    "logreg_solver": "modified_newton_exact_primal_cholesky_for_P_le_N_or_cancellation_free_t_formula_woodbury_for_P_gt_N",
+    "logreg_l2_reg": 1.0,
+    "logreg_intercept_penalized": false,
+    "logreg_curvature_floor": 1e-14,
+    "logreg_objective_and_stop_grad_unfloored": true,
+    "logreg_max_iter": 100,
+    "logreg_stop_grad_tol": 1e-10,
+    "logreg_block_residual_max_rel": 1e-6,
+    "logreg_armijo_c1": 1e-4,
+    "logreg_armijo_max_halvings": 30,
+    "logreg_armijo_total_trials": 31,
+    "logreg_armijo_stable_small_delta_threshold": 0.5,
+    "logreg_post_final_update_grad_recheck": true,
+    "rng_generator": "numpy.random.Generator(numpy.random.PCG64(stream_seed))",
+    "rng_draw_order": {
+      "encoder": "W0(F,128),b0(128),W1(128,128),b1(128),W2(128,128),b2(128),W3(128,128),b3(128) row-major f64 standard_normal then b*=0.25",
+      "rff_per_hop": "for each band in listed order: Z=standard_normal((128,m_b)) then phi=uniform(0,2*pi,(m_b,)) then Omega=Z/max(eta*d_med,1e-4)"
+    },
+    "rng_streams_per_seed": {
+      "encoder_cpu_f64": "seed * 10007 + 101",
+      "source_rff_hop_k_cpu_f64": "seed * 10007 + 202 + 37 * k",
+      "target_affinity_rff_hop_k_cpu_f64": "seed * 10007 + 505 + 37 * k"
+    },
+    "target_knn_tie_break": "descending_float64_cosine_then_ascending_gid_before_exponentiation",
+    "target_knn_strict_positive_only": true,
+    "target_knn_symmetrization": "0.5 * (W_dir + W_dir.T)",
+    "laplacian_operators": {
+      "rw": "J - D_plus_inv @ W_T with isolates preserved f_i = s0_i",
+      "sym": "J - C @ W_T @ C with C=diag(1/sqrt(d) on d>0 else 0) and isolates preserved f_i = s0_i"
+    },
+    "ppr_max_iter": 500,
+    "ppr_rel_residual_tol": 1e-12,
+    "rayleigh_guard_scope": "ray_rules_only_never_short_circuit_fixed_gamma_on_nonempty_W",
+    "rayleigh_denom_floor": 1e-18,
+    "rayleigh_degree_sum_floor": 1e-12,
+    "rayleigh_clip_max_gamma": 3.0,
+    "rayleigh_denom_min": 0.25,
+    "decision_rule": "float64_score_ge_0",
+    "eps": 1e-12,
+    "optional_readonly_diagnostics": [
+      "isolate_fraction",
+      "active_connected_components",
+      "positive_degree_min_max",
+      "gamma_zero_and_saturation_flags",
+      "component_contrast_energy_share",
+      "sym_gamma1_const_distortion_inf_norm",
+      "laplacian_energy_ratio"
+    ]
+  },
+  "trained_models": {
+    "phase1": ["specrff_main", "ctrl_rff_narrow", "ctrl_lin_sgc"],
+    "phase2": ["specrff_main", "ctrl_rff_narrow", "ctrl_lin_sgc"]
+  },
+  "primary_method_default": {
+    "model": "specrff_main",
+    "key": ["rff_plus_lin", 15, "cos1", "rw", "ray_2.0"]
+  },
+  "target_controls": {
+    "ctrl_frozen_specrff": {
+      "model": "specrff_main",
+      "key": ["none", 0, "none", "none", "0.0"],
+      "target_geometry": "none"
+    },
+    "ctrl_sym_laplacian": {
+      "model": "specrff_main",
+      "key": ["rff_plus_lin", 15, "cos1", "sym", "1.0"],
+      "target_geometry": "own_encoder_spec_rff_plus_lin"
+    },
+    "ctrl_fixed_gamma1": {
+      "model": "specrff_main",
+      "key": ["rff_plus_lin", 15, "cos1", "rw", "1.0"],
+      "target_geometry": "own_encoder_spec_rff_plus_lin"
+    },
+    "ctrl_rff_only_aff": {
+      "model": "specrff_main",
+      "key": ["rff_only", 15, "cos1", "rw", "ray_2.0"],
+      "target_geometry": "own_encoder_spec_rff_only"
+    },
+    "ctrl_rff_narrow/raw": {
+      "model": "ctrl_rff_narrow",
+      "key": ["none", 0, "none", "none", "0.0"],
+      "target_geometry": "none"
+    },
+    "ctrl_rff_narrow/rw": {
+      "model": "ctrl_rff_narrow",
+      "key": ["rff_plus_lin", 15, "cos1", "rw", "ray_2.0"],
+      "target_geometry": "own_encoder_spec_rff_plus_lin_recompute_rayleigh_on_own_s0"
+    },
+    "ctrl_lin_sgc/raw": {
+      "model": "ctrl_lin_sgc",
+      "key": ["none", 0, "none", "none", "0.0"],
+      "target_geometry": "none_forbid_target_encoder_spec_access"
+    },
+    "ctrl_lin_sgc/rw": {
+      "model": "ctrl_lin_sgc",
+      "key": ["rff_plus_lin", 15, "cos1", "rw", "ray_2.0"],
+      "target_geometry": "own_target_encoder_spec_matched_nonlinear_rff_plus_lin_recompute_rayleigh_on_own_s0"
+    }
+  },
+  "search": {
+    "scope": "exhaustive_target_side_closed_form_grid_zero_retraining",
+    "frozen_key": ["none", 0, "none", "none", "0.0"],
+    "affinity_modes": ["rff_only", "rff_plus_lin"],
+    "knn_values": [10, 15, 25],
+    "sim_pows": ["cos1", "cos2"],
+    "smoother_rules": [
+      ["rw", "0.25"], ["rw", "0.5"], ["rw", "1.0"], ["rw", "2.0"], ["rw", "4.0"],
+      ["rw", "ray_1.0"], ["rw", "ray_2.0"], ["rw", "ray_3.0"],
+      ["sym", "1.0"]
+    ],
+    "deduplicated_target_configs": 109,
+    "canonical_sorted_109_grid_sha256": "3d818aab1fdf09c621b9d9bef4d99fddec9321fa3768fefc4e549a62536573b1",
+    "phase1_grid_evaluations": 39240,
+    "phase1_other_control_evaluations": 1440,
+    "phase1_total_logical_evaluation_rows": 40680,
+    "phase2_total_logical_evaluation_rows": 2700,
+    "extra_fits_for_search": 0,
+    "phase1_total_convex_fits": 360,
+    "phase2_total_convex_fits": 300,
+    "phase1_dev_unified_best_rule": "exact_fraction_min_over_109_grid_by_neg_six_mean_acc_neg_six_mean_auc_typed_tuple_ascii_bytes_and_int",
+    "phase2_confirm_search": "none_evaluate_only_locked_default_and_locked_dev_best_plus_registered_confirm_controls_no_replacement_if_alias"
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "aggregation": {
+    "arithmetic": "exact_rational_fraction_from_integer_counts_correct_over_n_and_wins2_over_2_n_pos_n_neg",
+    "hierarchy": "equal_mean_over_5_seeds_per_direction_then_equal_mean_over_12_directions_per_benchmark_then_equal_mean_over_benchmarks_in_group",
+    "display_rounding": "round_only_at_presentation_never_before_comparison_or_selection"
+  },
+  "validity_predicate": {
+    "requires_approved_real_run": true,
+    "requires_exact_roster_fits_and_keyed_outputs": true,
+    "requires_authenticated_package_and_freeze_digests": true,
+    "requires_zero_numerical_failures_and_zero_unapproved_retries": true,
+    "requires_complete_immutable_joint_freeze": true,
+    "requires_fresh_score_and_rescore_exit_0_byte_identical_and_rescored_true": true,
+    "requires_zero_missing_registered_metrics": true
+  },
+  "phase1_release_gate": {
+    "requires_valid_true": true,
+    "attributed_variant": "V31_default",
+    "arithmetic": "exact_rational_fraction",
+    "predicates_all_true_for_release": {
+      "g_beat_frozen_rff": {
+        "comparator": "ctrl_frozen_specrff",
+        "mean_acc_gain_ge": "5/1000",
+        "mean_auc_gain_ge": "10/1000",
+        "min_benchmark_auc_gain_gt": "0/1"
+      },
+      "g_beat_linear_ctrl": {
+        "comparators": ["ctrl_lin_sgc/raw", "ctrl_lin_sgc/rw"],
+        "mean_acc_gain_ge_each": "30/1000",
+        "mean_auc_gain_ge_each": "30/1000",
+        "min_benchmark_acc_gain_gt_each": "0/1",
+        "min_benchmark_auc_gain_gt_each": "0/1"
+      },
+      "g_beat_sym_laplacian": {
+        "comparator": "ctrl_sym_laplacian",
+        "mean_acc_gain_ge": "0/1",
+        "mean_auc_gain_gt": "0/1"
+      },
+      "g_clear_v3_gnn_bar": {
+        "mean_acc_ge": "6783/10000",
+        "mean_auc_ge": "7196/10000"
+      }
+    },
+    "on_invalid": "INVALID_RUN_BLOCKED",
+    "on_pass": "RELEASE_TO_PHASE2",
+    "on_fail": "HOLD_DEV_STOP",
+    "auto_proceed_to_phase2_authorized_by_user": true,
+    "phase2_requires_separate_controller_verification_and_root_owned_immutable_approval": true
+  },
+  "phase2_confirm_protocol": {
+    "requires_valid_true": true,
+    "benchmarks": ["FRANKENSTEIN_node", "FRANKENSTEIN_edge", "ogbg-molhiv_node", "ogbg-molhiv_edge", "DD_node"],
+    "evaluated_variants": [
+      "V31_default", "V31_DevBest",
+      "ctrl_frozen_specrff", "ctrl_sym_laplacian", "ctrl_fixed_gamma1",
+      "ctrl_rff_narrow/raw", "ctrl_rff_narrow/rw",
+      "ctrl_lin_sgc/raw", "ctrl_lin_sgc/rw"
+    ],
+    "structured_success_predicates_all_true": [
+      {
+        "name": "tu_group_mean_acc_strict_gt",
+        "group_benchmarks": ["FRANKENSTEIN_node", "FRANKENSTEIN_edge", "DD_node"],
+        "aggregation": "mean_over_benchmarks",
+        "metric": "accuracy",
+        "candidate": "V31_default",
+        "comparators": ["ctrl_frozen_specrff", "ctrl_rff_narrow/rw", "ctrl_lin_sgc/rw"],
+        "operator": "strict_gt_zero_delta_for_each"
+      },
+      {
+        "name": "ogb_group_mean_auc_strict_gt",
+        "group_benchmarks": ["ogbg-molhiv_node", "ogbg-molhiv_edge"],
+        "aggregation": "mean_over_benchmarks",
+        "metric": "roc_auc",
+        "candidate": "V31_default",
+        "comparators": ["ctrl_frozen_specrff", "ctrl_lin_sgc/rw"],
+        "operator": "strict_gt_zero_delta_for_each"
+      }
+    ],
+    "on_invalid": "HOLD_CONFIRM",
+    "on_pass": "CONFIRMED",
+    "on_fail": "NOT_CONFIRMED"
+  },
+  "failure_policy": {
+    "source_present_classes_lt_2": "abort_fit_and_block_run_note_minority_count_1_is_valid",
+    "empty_graph_or_empty_domain_or_duplicate_gid": "abort_and_block_run",
+    "logreg_failed_cholesky_or_nondescent_or_block_res_gt_1e-6_or_armijo_exhausted_or_grad_inf_gt_1e-10_or_nonfinite": "fail_closed_abort_and_block_run",
+    "ppr_rel_residual_gt_1e-12_after_500_iters_or_nonfinite": "fail_closed_abort_and_block_run",
+    "empty_target_affinity_W_or_gamma_eq_0": "return_s0_for_both_rw_and_sym",
+    "rayleigh_guard_d_sum_le_1e-12_or_q_den_le_1e-18": "set_rho_0_and_gamma_0_for_ray_rules_only_never_skip_fixed_gamma_on_nonempty_W",
+    "target_single_class_at_scorer": "scorer_only_sets_roc_auc_null_never_impute_0.5_blocks_validity_and_release",
+    "any_isolation_schema_digest_freeze_or_rescore_failure": "halt_pipeline_preserve_failure_receipt"
+  }
+}
