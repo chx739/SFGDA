@@ -4,9 +4,9 @@
 
 本仓库研究**图级闭集分类（Graph-Level Closed-Set Binary Classification）**在源数据不可访问、目标端严格无标签（`K=0`）条件下的无源图域适应方法。全部正式实验遵循统一的[无源协议](docs/source_free_protocol.md)与[实验 SOP](docs/experiment_sop.md)：预注册设计 + 独立 Codex 逐行源码复核 `PASS` + 仓库外只读批准凭证 + Linux Landlock 角色隔离 + 联合 `BLIND FREEZE` + 独立双次逐字节复算 **`rescored=True`**。
 
-## 研究进展总览（v1 → v6）
+## 研究进展总览（v1 → v6.1）
 
-默认外部对比基线为 **USBD（KDD '26）**（详见[基线登记](docs/baseline.md)）。开发基准为 `Mutagenicity` / `NCI1` / `PROTEINS`（Node & Edge，12 方向）；独立确认池 **`FRANKENSTEIN`（Node/Edge）、`ogbg-molhiv`（Node/Edge）、`DD`（Node）**至今保持 **100% 封锁零接触**。
+默认外部对比基线为 **USBD（KDD '26）**，详见[基线登记](docs/baseline.md)。原开发基准为 Mutagenicity、NCI1、PROTEINS。2026-12-31 经用户单独授权，[v6.1](experiments/SFGDA-v6.1/README.md) 已完成 FRANKENSTEIN、DD、ogbg-molhiv 五个外部划分上的四版本固定配置盲测。下表各旧版的封存描述记录当时状态。后续开发应披露这些划分的使用历史。
 
 | 版本 | 核心思想与方法 | 评测范围与搜索规模 | 独立复核与复算 | 核心实证结论 | 文档与报告入口 |
 |---|---|---|---|---|---|
@@ -20,6 +20,7 @@
 | **[SFGDA-v4](experiments/SFGDA-v4/README.md)** | `CutGain-SpecRFF-GDA`：固定单图排序，单源 15 折模拟 + 最大区间收益误差 QP 学习 10 维切点决策层（80B，含带外图证据 $H_\pm$） | 全量 6 开发基准（5 种子，120 源模型 / 3,120 拟合 / 18 项变体 6,480 评测行，耗时 `16m 13s`） | **PASS**（Tier-1 R1，22+30 单测 + 142 对偶 QP）· **`rescored=True`** | 门控 **`HOLD_DEV_STOP`**：`V4_default` `68.75%`（48 项 `32/48`）相对单图 `69.31%` 退步 `-0.56%`（$R_T=13.62\%$ 触发过度移动 `98.33%`、`PROTEINS_edge` 跌 `-3.04%`，所有源内 OOF 校准基线均逊于单图且带外图特征未显独立优势）；意外证实零参数 **`ctrl_fixed_k0`**（`g` 排 + `K0`）以 **`69.43%` / 48 项 `72.04%` (`33/48`)** 夺全场第一；确认池保持 100% 封锁 | [Idea](experiments/SFGDA-v4/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v4/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v4/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v4/reports/ANALYSIS.md) |
 | **[SFGDA-v5](experiments/SFGDA-v5/README.md)** | `EdgeSpecRFF-GDA`：节点求和前跨跳模块度中心化边交互矩阵 $C(G)$ + 单次凸联合学习 $B$ + 谱根 $M=\|B\|^{1/2}$ 桥接目标亲和图（主模型增 16.6 KB） | 全量 6 开发基准（5 种子，9,120 凸拟合 / 36 别名 + **1,528 格点全量源/目标搜索** 550,080 评测行，耗时 `34m 14s`） | **PASS**（R2 设计 + 零接触 Tier-1 R2，18+31 单测）· **`rescored=True`** | **全系列首次门控通过 `RELEASE_MOD_DEG_CANDIDATE_HOLD_SUM`**：活跃度归一候选 **`ctrl_mod_deg_k0`** 达 **`69.82% / 73.24%`**（`ctrl_mod_deg_zero` **`69.83% / 73.24%`**，`V5_default` `69.73% / 73.22%`，USBD `0→{1,2,3}` 4/4 集均胜）；1,528 格点单模型开发最优 `mod_deg, q=24, λ=2.0` **首次突破 70% 达 `70.14% / 73.72%`**（最高 AUC **`73.77%`**）；实证跨跳模块度为主导引擎，确认池仍保持 100% 封锁待独立审批 | [Idea](experiments/SFGDA-v5/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v5/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v5/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v5/reports/ANALYSIS.md) |
 | **[SFGDA-v6](experiments/SFGDA-v6/README.md)** | 以共同连接环境还原目标近邻间应保留的预测差，结合分组投影与有符号传播 | 6 个开发划分 × 12 方向 × 5 种子，3,360 次拟合，2,984 项配置，1,074,240 条评测 | **PASS**（Tier-1 R1，22+31 项测试）· **`rescored=True`** | **`HOLD_DEV_STOP`**。默认 70.02 / 73.63，较仅按重叠降权 +0.0071 / −0.0543 pp。事后统一最优 70.36 / 74.09，移除差值后仍达 70.34 / 74.09。确认池封存 | [原稿](experiments/SFGDA-v6/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v6/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v6/reports/SUMMARY.md) · [分析](experiments/SFGDA-v6/reports/ANALYSIS.md) |
+| **[SFGDA-v6.1](experiments/SFGDA-v6.1/README.md)** | v3.1、v4、v5、v6 的固定配置外部对照 | FRANKENSTEIN Node/Edge、DD Node 的 36 项 Accuracy，ogbg-molhiv Node/Edge 的 24 项 ROC-AUC，17 个条件，5 个种子 | **PASS**，15+31 项测试与四版编码核对，**`rescored=True`** | **NOT_SUPPORTED**。v6 默认相对仅重叠降权，TU +0.0349 pp、OGB −0.0615 pp。v6 开发预选键的 ogbg-molhiv ROC-AUC 为 65.23%，较 v5 开发预选键高 0.86 pp | [设计](experiments/SFGDA-v6.1/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v6.1/reports/SUMMARY.md) · [分析](experiments/SFGDA-v6.1/reports/ANALYSIS.md) |
 
 完整台账见 [experiments/README.md](experiments/README.md)。
 
@@ -34,8 +35,8 @@
 | `Mutagenicity` | 有 | 有 | Phase 1 开发集（v1–v6 已测） |
 | `NCI1` | 有 | 有 | Phase 1 开发集（v2.1–v6 已测） |
 | `PROTEINS` | 有 | 有 | Phase 1 开发集（v2.1–v6 已测） |
-| `FRANKENSTEIN` | 有 | 有 | **Phase 2 独立确认池（100% 封锁）** |
-| `ogbg-molhiv`（`molhiv`） | 有 | 有 | **Phase 2 独立确认池（100% 封锁）** |
-| `DD` | 有 | 未提供 | **Phase 2 独立确认池（100% 封锁）** |
+| `FRANKENSTEIN` | 有 | 有 | v6.1 外部固定对照已完成，Accuracy |
+| `ogbg-molhiv`（`molhiv`） | 有 | 有 | v6.1 外部固定对照已完成，ROC-AUC |
+| `DD` | 有 | 未提供 | v6.1 外部固定对照已完成，Accuracy |
 
 新实验版本请从 [experiments/_template](experiments/_template/README.md) 初始化。

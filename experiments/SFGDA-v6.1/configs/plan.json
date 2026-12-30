@@ -1,0 +1,80 @@
+{
+  "version": "SFGDA-v6.1",
+  "revision": "R1",
+  "phase": 2,
+  "primary": "V6_default",
+  "paired_control": "V6_overlap",
+  "purpose": "Separate user-authorized fixed-roster external comparison. Historical gates retained.",
+  "historical_summary_sha256": {
+    "v3.1": "f89dfd85f8f62cecd30ee96374032aabe3e00f75e3962ab5a283909e2393235d",
+    "v4": "fea5383413520b1c9a1184ad9a4e409c3b01936c6b64c5e4b2b29326379932f3",
+    "v5": "8cc091172055e5f5b9b481c6b53ee7c46b2dce50f431d0efa7a2003238f84e2d",
+    "v6": "5719718ce8f29830f70f6aa0c2cceb5ede8bf631903a6af1e8cc7fd12b8c9291"
+  },
+  "upstream_commit": "8c0975c3ff4e6d4c593124dbb1b2b8248680a944",
+  "seeds": [0, 1, 2, 3, 4],
+  "dataset_registrations": {
+    "phase2_confirm": [
+      {
+        "dataset": "FRANKENSTEIN",
+        "shifts": ["node", "edge"],
+        "loader": "load_tu",
+        "fields": ["node_attributes"],
+        "attribute_kind": "continuous_zscore",
+        "classes": "ascending_official_tu_label_codes_min_to_0_max_to_1_pinned_in_phase2_approval_before_open",
+        "primary_metric": "accuracy"
+      },
+      {
+        "dataset": "DD",
+        "shifts": ["node"],
+        "unavailable_shifts": ["edge"],
+        "loader": "load_tu",
+        "fields": ["node_labels"],
+        "attribute_kind": "categorical_vocab",
+        "classes": [1, 2],
+        "primary_metric": "accuracy"
+      },
+      {
+        "dataset": "ogbg-molhiv",
+        "shifts": ["node", "edge"],
+        "loader": "load_ogb",
+        "fields": ["node_attributes"],
+        "attribute_kind": "categorical_vocab",
+        "classes": [0, 1],
+        "primary_metric": "roc_auc"
+      }
+    ]
+  },
+  "archives_sha256": {
+    "DD.zip": "d033d7aeb1a48c4b2b47cf0390e7fc9671de70d98c8df5b11e458d2ec5515cd2",
+    "FRANKENSTEIN.zip": "fe84af293c404d97e3f643c310560f0517f0e3fae33709070437465d164ce5e6",
+    "hiv.zip": "47d747664b9e1653de5aac99bf26c015d88a3daa474f5a32f3fe5c014111375b"
+  },
+  "keys": ["V31_frozen", "V31_default", "V31_devbest", "V4_default", "V4_fixed_k0", "V5_frozen", "V5_default", "V5_release_frozen", "V5_release", "V5_devbest_frozen", "V5_devbest", "V6_frozen", "V6_default", "V6_overlap", "V6_devbest_frozen", "V6_devbest", "V6_devbest_overlap"],
+  "fixed_configurations": {
+    "V31_default": ["rff_plus_lin", 15, "cos1", "rw", "ray_2.0"],
+    "V31_devbest": ["rff_only", 10, "cos2", "rw", "ray_2.0"],
+    "V4_default": ["V31_devbest", "cut_theta", 0.2, 0.01],
+    "V4_fixed_k0": ["V31_devbest", "fixed_k0"],
+    "V5_default": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "V5_release": ["mod_deg", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "V5_devbest": ["mod_deg", 24, "1.0", "2.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "V6_default": [4, 12, 0.5, 2.0, "shared", 8, 10, 2.0, "fixed_k0"],
+    "V6_devbest": [9, 8, 1.0, 4.0, "shared", 4, 10, 4.0, "fixed_k0"]
+  },
+  "budget": {
+    "sources": 100,
+    "transfers": 300,
+    "logical_rows": 5100,
+    "full_fits": 600,
+    "max_oof_fits": 1500
+  },
+  "usbd_reference": "https://arxiv.org/pdf/2602.08431 Tables 12,11,10,18,17, 0→1 to 3→2 lexicographic. Background only.",
+  "usbd_published": {
+    "FRANKENSTEIN_node": ["68.4", "68.0", "61.9", "65.6", "64.4", "63.1", "65.7", "68.2", "62.1", "62.2", "67.9", "63.7"],
+    "FRANKENSTEIN_edge": ["67.7", "61.1", "62.3", "68.0", "64.1", "62.1", "63.2", "68.3", "61.7", "65.7", "60.9", "65.6"],
+    "DD_node": ["52.6", "66.8", "72.8", "82.1", "80.1", "86.5", "80.8", "62.5", "83.7", "63.7", "80.9", "80.8"],
+    "ogbg-molhiv_node": ["64.6", "65.1", "65.2", "66.5", "64.8", "70.2", "63.6", "67.1", "69.3", "65.6", "65.4", "65.9"],
+    "ogbg-molhiv_edge": ["64.7", "64.5", "64.3", "65.5", "65.7", "69.2", "62.7", "67.8", "70.4", "62.1", "65.9", "67.6"]
+  }
+}
