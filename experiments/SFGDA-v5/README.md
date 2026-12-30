@@ -77,6 +77,8 @@
 - **正式实验报告**：
   - [Phase 1 结果汇总、36 别名与 1,528 格点搜索全表（SUMMARY.md）](reports/SUMMARY.md)
   - [深度机理归因、四大风险实证与 Phase 2 启封须知（ANALYSIS.md）](reports/ANALYSIS.md)
+- **原始输入设计稿（归档留存）**：
+  - [原始 Idea 设计稿（SFGDA_V31_Edge_Interaction_Design_CN.md）](docs/SFGDA_V31_Edge_Interaction_Design_CN.md)
 - **预注册设计锁稿（R2 `DESIGN_PASS`，逐字节锁定）**：
   - [顶会级方法设计与理论推导稿（R2）](docs/DESIGN_DRAFT_CN.md)
   - [风险导向实验预注册与 1,528 格点全量超参搜索方案（R2）](docs/EXPERIMENT_DESIGN.md)
