@@ -1,0 +1,367 @@
+{
+  "version": "SFGDA-v5",
+  "revision": "R2",
+  "status": "r2_revised_pending_codex_design_pass",
+  "r1_review_reference": {
+    "report_path": "/tmp/sfgda_v5_design_review_r1.md",
+    "report_sha256": "bd2fb6b4a61282ef9f6a0b5ba3cefebedcded97e5abc929a91265b0b3e2a2e3f",
+    "r1_verdict": "DESIGN_REVISE",
+    "closed_items": [
+      "executable_fixed_k0_and_knn_lexsort_ordering",
+      "executable_pcg64_int64_c_order_draws_and_single_rounding_path",
+      "phase_scoped_freeze_and_confirm_fresh_fit_roster",
+      "two_model_diagnostic_dependency_contract_and_promotion_exclusion",
+      "complete_five_branch_decision_table_with_fallback_predicates",
+      "added_within_hop_diagonal_ablation_and_fixed_gamma1_rw_comparator",
+      "exact_disk_memory_ogbg_molhiv_rss_formulas_and_sharpened_theory"
+    ]
+  },
+  "method_name": "EdgeSpecRFF-GDA",
+  "protocol_category": "exemplar_free_parametric_sfgda_intra_edge_to_inter_affinity",
+  "research_question": "Can a single-fit convex SpecRFF classifier augmented with modularity-centered cross-hop intra-graph edge interactions C(G) learn discriminative connection weights B whose spectral root M=|B|^{1/2} directly guides unlabeled target-graph affinity construction W, lifting both ROC-AUC and accuracy beyond node-bag SpecRFF without source exemplars or target labels?",
+  "task": "closed_set_binary_graph_classification",
+  "domain_definition": "single_source_4_domain_node_and_edge_partitions_12_directed_pairs",
+  "evaluation_unit": "graph",
+  "default_external_baseline": {
+    "name": "USBD (KDD 2026)",
+    "permission_track": "separate_synthetic_basis_k20_track",
+    "published_scope_kdd": "Mutagenicity_and_NCI1_node_edge_0_to_123_12_cells",
+    "published_scope_arxiv_envelope": "Mutagenicity_and_NCI1_node_edge_48_cells_15_method_max_69.91pct",
+    "unpublished_cells_display": "dash_no_extrapolation",
+    "table_delta_attribution_primary": "V5_default"
+  },
+  "historical_phase1_anchors": {
+    "source_runs": [
+      "SFGDA-v3.1/sfgda-v31-phase1-02",
+      "SFGDA-v4/sfgda-v4-phase1-01"
+    ],
+    "rescored": true,
+    "v31_frozen_f_72": {"acc": 68.41, "auc": 71.37},
+    "v31_rff_k15_72": {"acc": 69.22, "auc": 72.86, "wins_48_ext15": 30},
+    "v31_single_g_72": {"acc": 69.31, "auc": 72.79, "acc_48_mn": 71.44, "acc_24_prot": 65.05, "wins_48_ext15": 28},
+    "v4_fixed_k0_72": {"acc": 69.43, "auc": 72.79, "acc_48_mn": 72.04, "acc_24_prot": 64.22, "wins_48_ext15": 33}
+  },
+  "encoder_and_base_spec": {
+    "inherited_from": "SFGDA-v3.1 R2 / Tier-1 R3 PASS",
+    "dtype": "float64",
+    "encoder_dim": 128,
+    "num_hops": 4,
+    "eps_hop": 0.314159265,
+    "tanh_gain": 1.5,
+    "bias_scale": 0.25,
+    "rff_bands_main": [[0.15, 512], [0.50, 256], [1.50, 256]],
+    "target_affinity_rff_bands": [[0.20, 256], [0.80, 256]],
+    "deduplicate_target_rff_blocks": true,
+    "target_rff_reference_geometry": "rff4",
+    "target_rff_dim": 2048,
+    "include_linear_sgc": true,
+    "logreg_intercept_penalized": false,
+    "logreg_stop_grad_tol": 1e-10,
+    "logreg_max_updates": 100,
+    "logreg_explicit_lambda_threading": true,
+    "ppr_total_degree_floor": 1e-12,
+    "ppr_weighted_var_floor": 1e-18,
+    "ppr_rayleigh_clip": [0.0, 2.0],
+    "ppr_gamma_clip": [0.0, 3.0],
+    "ppr_rel_inf_tol": 1e-12,
+    "ppr_max_iter": 500,
+    "node_cap": 32768,
+    "graph_cap": 2048
+  },
+  "edge_interaction_spec": {
+    "sketch_q_max": 24,
+    "sketch_q_default": 16,
+    "sketch_q_grid": [8, 16, 24],
+    "sketch_nested_prefix": true,
+    "sketch_rng_formula": "np.random.Generator(np.random.PCG64(seed * 10007 + 909 + 41 * hop))",
+    "sketch_draw_contract": "bits = rng.integers(0, 2, size=(1024, 24), dtype=np.int64) C-order whole draw; R_h_max = (2 * bits - 1).astype(np.float64)",
+    "sketch_rounding_path": "accumulate unscaled per-hop U_h = p_v^(h) @ R_h_max (|V| x 24), then for each q slice U_h[:, :q] per hop, hstack across h=0..3, and multiply once by 1.0 / (2.0 * math.sqrt(q))",
+    "edge_mode_default": "mod_sum",
+    "edge_modes_registered": ["none", "mod_sum", "mod_sum_diag", "mod_deg", "raw_sum", "raw_deg"],
+    "edgeless_guard": "branch m == 0 -> zero matrix C before any division for all modes",
+    "mod_deg_active_node_factor": "n_active / (2 * m) in (0, 1] when m > 0 else 0",
+    "svec_order": "row_major_upper_triangular_0_le_i_le_j_offdiag_sqrt2",
+    "enforce_float_symmetry_before_svec_and_eigh": true,
+    "alpha_mult_default": "1.0",
+    "alpha_mult_grid": ["0.25", "0.5", "1.0", "2.0"],
+    "l2_reg_default": "1.0",
+    "l2_reg_grid": ["0.5", "1.0", "2.0"],
+    "spectral_bridge_operator": "M = U diag(sqrt(|lambda|)) U^T, R(G) = 0.5 * (M C(G) M + (M C(G) M)^T)",
+    "iso_control_operator": "M_iso = sqrt(sum(|lambda|) / d_z) * I",
+    "rot_control_contract": "rng = Generator(PCG64(seed * 10007 + 7331 + 13 * d_z)); G = rng.standard_normal((d_z, d_z), dtype=np.float64); Q, R = np.linalg.qr(G); Q = Q * np.where(np.diag(R) >= 0.0, 1.0, -1.0)[None, :]; M_rot = 0.5 * (Q M Q^T + (Q M Q^T)^T)",
+    "scalar_control_block": "[s_E / sqrt(1 + s_E^2)] where s_E = <B, C(G)>_F",
+    "r_norm_default": "bounded_1",
+    "r_norm_grid": ["bounded_1", "unit"],
+    "eta_r_default": "1.0",
+    "eta_r_grid": ["0.0", "0.25", "1.0", "2.0", "4.0"],
+    "knn_selection_contract": "exclude self (row[i] = 0.0), select candidates = np.flatnonzero(row > 0.0), sort via np.lexsort((ids[candidates], -row[candidates])), take top min(25, n - 1)",
+    "fixed_k0_contract": "K0 = int(np.count_nonzero(f >= 0.0)); order = np.lexsort((ids, -g)); hard = np.zeros(len(g), dtype=bool); hard[order[:K0]] = True",
+    "zero_thresh_contract": "hard = (g >= 0.0)"
+  },
+  "source_model_package": {
+    "schema_version": "sfgda_v5_edge_v1",
+    "allowed_top_level_fields": [
+      "schema_version",
+      "model_key",
+      "input_spec",
+      "encoder_spec",
+      "rff_spec",
+      "edge_spec",
+      "primal_w",
+      "primal_b",
+      "edge_svec_B",
+      "config",
+      "sha256_manifest"
+    ],
+    "edge_spec_fields": ["edge_mode", "sketch_q", "alpha_mult", "l2_reg", "alpha_effective"],
+    "framing": "canonical_ascii_json(meta) + '\\n' + primal_w.tobytes('<f8') + edge_svec_B.tobytes('<f8')",
+    "manifest_coverage": "sha256 of canonical framing excluding sha256_manifest field",
+    "allowed_edge_svec_B_lengths": [0, 528, 2080, 4656],
+    "main_edge_svec_B_len": 2080,
+    "main_edge_svec_B_nbytes": 16640,
+    "primary_package_isolated_from_grid_and_ablations": true,
+    "two_model_diagnostic_contract": {
+      "aff_type": "rff4_edge_M_from_main",
+      "score_model_key": ["none", 0, "0.0", "1.0"],
+      "affinity_model_key": ["mod_sum", 16, "1.0", "1.0"],
+      "require_same_source_seed_input_and_encoder_specs": true,
+      "recompute_rho_gamma_k0_from_score_model_f": true,
+      "cache_W_independently_of_f_never_cache_g_by_W_alone": true,
+      "eligible_for_phase2_promotion": false
+    },
+    "source_samples_during_adaptation": false,
+    "source_labels_during_adaptation": false,
+    "synthetic_source_graphs_delivered": 0
+  },
+  "canonical_key_schema": [
+    "edge_mode",
+    "sketch_q",
+    "alpha_mult",
+    "l2_reg",
+    "aff_type",
+    "eta_r",
+    "r_norm",
+    "k",
+    "power",
+    "lap_rule",
+    "decision"
+  ],
+  "grid_expansion_rules": {
+    "serialization": "sorted_key_compact_ascii_json_no_newline",
+    "src_grid_product": {
+      "edge_mode": ["mod_sum", "mod_deg"],
+      "sketch_q": [8, 16, 24],
+      "alpha_mult": ["0.25", "0.5", "1.0", "2.0"],
+      "l2_reg": ["0.5", "1.0", "2.0"],
+      "per_model_evals": [
+        ["none", "0.0", "none", 0, "none", "none_0.0", "zero_thresh"],
+        ["rff4", "0.0", "none", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+        ["rff4", "0.0", "none", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+        ["rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+        ["rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+        ["rff4_edge_M", "1.0", "unit", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+        ["rff4_edge_M", "1.0", "unit", 10, "cos2", "rw_ray_2.0", "zero_thresh"]
+      ]
+    },
+    "tgt_grid_product": {
+      "source_model_key": ["mod_sum", 16, "1.0", "1.0"],
+      "aff_specs": [
+        ["rff4", "0.0", "none"],
+        ["rff4_edge_M", "0.25", "bounded_1"],
+        ["rff4_edge_M", "0.25", "unit"],
+        ["rff4_edge_M", "1.0", "bounded_1"],
+        ["rff4_edge_M", "1.0", "unit"],
+        ["rff4_edge_M", "2.0", "bounded_1"],
+        ["rff4_edge_M", "2.0", "unit"],
+        ["rff4_edge_M", "4.0", "bounded_1"],
+        ["rff4_edge_M", "4.0", "unit"]
+      ],
+      "k": [5, 10, 15, 25],
+      "power": ["cos1", "cos2"],
+      "lap_rule": ["rw_0.5", "rw_1.0", "rw_2.0", "rw_ray_1.0", "rw_ray_2.0", "rw_ray_3.0", "sym_1.0"],
+      "decision": ["fixed_k0", "zero_thresh"]
+    }
+  },
+  "phase_scopes": {
+    "phase1_dev": {
+      "aliases_count": 36,
+      "src_grid_count": 504,
+      "tgt_grid_count": 1008,
+      "total_unique_keys": 1528,
+      "eligible_promotion_keys": 1526,
+      "unique_source_models_per_unit": 76,
+      "total_source_fits": 9120,
+      "unique_continuous_tracks_per_transfer": 802,
+      "distinct_knn_embeds_per_transfer": 157,
+      "total_logical_rows": 550080,
+      "freeze_scope": "all_1528_keys_802_tracks_76_source_models",
+      "aliases_sha256": "6a73330db25d7aa3422602c861e1d5fef7f0ff06342b9e62cc2471ba1ab700f4",
+      "src_grid_sha256": "2ef9916c80fd7cbbe6063e91227032a1facfe9e734a3f8bff2b42774bac184f7",
+      "tgt_grid_sha256": "2cceb59ffb8331d13fbfa95647d00d8992e190403ece3c7091a59f5c5dac7e5a",
+      "all_keys_sha256": "57e139fc9ba324d2300f6ca2a9438a9a5ecba33b79481aed9ca6593b094f899b",
+      "eligible_keys_sha256": "127ac04768bcdef18c365c77284c89d143fc9ce7ebdd39d0f5e559d2b9f01d00"
+    },
+    "phase2_confirm": {
+      "sealed": true,
+      "requires_separate_controller_approval_with_phase1_summary_sha256": true,
+      "fit_fresh_on_each_confirm_source": true,
+      "confirm_aliases_count": 23,
+      "confirm_source_models": [
+        ["none", 0, "0.0", "1.0"],
+        ["mod_sum", 16, "1.0", "1.0"],
+        ["mod_sum_diag", 16, "1.0", "1.0"],
+        ["mod_deg", 16, "1.0", "1.0"],
+        ["raw_sum", 16, "1.0", "1.0"]
+      ],
+      "confirm_keys_sha256": "e602bf912339dac2ecbe7f8a78d21c8ff4ba0cc8959a5fd84a4a7659317cbe06",
+      "optional_preregistered_single_model_candidate": {
+        "max_count": 1,
+        "must_belong_to_eligible_promotion_keys_1526": true,
+        "must_be_pinned_in_phase2_approval_before_open": true,
+        "forbid_two_model_diagnostics": true
+      },
+      "freeze_scope": "approved_confirm_roster_plus_optional_pinned_single_model_candidate_only",
+      "ogbg_molhiv_rss_worker_cap_recommended": [6, 8]
+    }
+  },
+  "registered_aliases": {
+    "V5_default": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "V5_default_zero": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_v31_frozen_f": ["none", 0, "0.0", "1.0", "none", "0.0", "none", 0, "none", "none_0.0", "zero_thresh"],
+    "ctrl_v31_single_g": ["none", 0, "0.0", "1.0", "rff4", "0.0", "none", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_v31_fixed_k0": ["none", 0, "0.0", "1.0", "rff4", "0.0", "none", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_v31_k15_zero": ["none", 0, "0.0", "1.0", "rff4", "0.0", "none", 15, "cos1", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_v31_k15_k0": ["none", 0, "0.0", "1.0", "rff4", "0.0", "none", 15, "cos1", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_v5_frozen_f": ["mod_sum", 16, "1.0", "1.0", "none", "0.0", "none", 0, "none", "none_0.0", "zero_thresh"],
+    "ctrl_diag_hop_only_frozen_f": ["mod_sum_diag", 16, "1.0", "1.0", "none", "0.0", "none", 0, "none", "none_0.0", "zero_thresh"],
+    "ctrl_mod_deg_frozen_f": ["mod_deg", 16, "1.0", "1.0", "none", "0.0", "none", 0, "none", "none_0.0", "zero_thresh"],
+    "ctrl_raw_adj_frozen_f": ["raw_sum", 16, "1.0", "1.0", "none", "0.0", "none", 0, "none", "none_0.0", "zero_thresh"],
+    "ctrl_raw_deg_frozen_f": ["raw_deg", 16, "1.0", "1.0", "none", "0.0", "none", 0, "none", "none_0.0", "zero_thresh"],
+    "ctrl_edge_cls_only_k0": ["mod_sum", 16, "1.0", "1.0", "rff4", "0.0", "none", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_edge_cls_only_zero": ["mod_sum", 16, "1.0", "1.0", "rff4", "0.0", "none", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_edge_aff_only_k0": ["none", 0, "0.0", "1.0", "rff4_edge_M_from_main", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_edge_aff_only_zero": ["none", 0, "0.0", "1.0", "rff4_edge_M_from_main", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_diag_hop_only_k0": ["mod_sum_diag", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_diag_hop_only_zero": ["mod_sum_diag", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_aff_iso_k0": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_iso", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_aff_iso_zero": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_iso", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_aff_rot_k0": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_rot", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_aff_rot_zero": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_rot", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_aff_scalar_k0": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_scalar", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_aff_scalar_zero": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_scalar", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_aff_r_unit_k0": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "unit", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_aff_r_unit_zero": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "unit", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_raw_adj_k0": ["raw_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_raw_adj_zero": ["raw_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_mod_deg_k0": ["mod_deg", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_mod_deg_zero": ["mod_deg", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_raw_deg_k0": ["raw_deg", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "fixed_k0"],
+    "ctrl_raw_deg_zero": ["raw_deg", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_ray_2.0", "zero_thresh"],
+    "ctrl_rw_fixed1_k0": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_1.0", "fixed_k0"],
+    "ctrl_rw_fixed1_zero": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "rw_1.0", "zero_thresh"],
+    "ctrl_sym_lap_k0": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "sym_1.0", "fixed_k0"],
+    "ctrl_sym_lap_zero": ["mod_sum", 16, "1.0", "1.0", "rff4_edge_M", "1.0", "bounded_1", 10, "cos2", "sym_1.0", "zero_thresh"]
+  },
+  "phase2_confirm_compact_aliases": [
+    "V5_default",
+    "V5_default_zero",
+    "ctrl_v31_frozen_f",
+    "ctrl_v31_single_g",
+    "ctrl_v31_fixed_k0",
+    "ctrl_v31_k15_zero",
+    "ctrl_v31_k15_k0",
+    "ctrl_v5_frozen_f",
+    "ctrl_diag_hop_only_frozen_f",
+    "ctrl_mod_deg_frozen_f",
+    "ctrl_raw_adj_frozen_f",
+    "ctrl_edge_cls_only_k0",
+    "ctrl_edge_cls_only_zero",
+    "ctrl_diag_hop_only_k0",
+    "ctrl_aff_iso_k0",
+    "ctrl_aff_rot_k0",
+    "ctrl_aff_scalar_k0",
+    "ctrl_aff_r_unit_k0",
+    "ctrl_raw_adj_k0",
+    "ctrl_mod_deg_k0",
+    "ctrl_mod_deg_zero",
+    "ctrl_rw_fixed1_k0",
+    "ctrl_sym_lap_k0"
+  ],
+  "dataset_registrations": {
+    "phase1_dev": [
+      {"dataset": "Mutagenicity", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "accuracy"},
+      {"dataset": "NCI1", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "accuracy"},
+      {"dataset": "PROTEINS", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [1, 2], "primary_metric": "accuracy"}
+    ],
+    "phase2_confirm_sealed": [
+      {"dataset": "FRANKENSTEIN", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_attributes"], "attribute_kind": "continuous_zscore", "classes": "ascending_official_tu_label_codes_min_to_0_max_to_1_pinned_in_phase2_approval_before_open", "primary_metric": "accuracy", "sealed": true},
+      {"dataset": "ogbg-molhiv", "shifts": ["node", "edge"], "loader": "load_ogb", "fields": ["node_attributes"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "roc_auc", "sealed": true},
+      {"dataset": "DD", "shifts": ["node"], "unavailable_shifts": ["edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [1, 2], "primary_metric": "accuracy", "sealed": true}
+    ]
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "aggregation": {
+    "arithmetic": "exact_rational_fraction",
+    "accuracy_source": "hard_bool_prediction_vector",
+    "roc_auc_source": "deduplicated_continuous_score_track_exact_pos_neg_wins_half_ties",
+    "single_class_target_split_policy": "invalid_run_blocked",
+    "dev_best_exploratory_scope": "all_1528_keys_descending_exact_acc_then_auc_then_ascending_typed_key",
+    "dev_best_promotion_eligible_scope": "eligible_1526_single_model_keys_excluding_rff4_edge_M_from_main",
+    "dev_best_may_auto_release": false
+  },
+  "phase1_release_gate": {
+    "requires_valid_true": true,
+    "attributed_variant": "V5_default",
+    "arithmetic": "exact_rational_fraction",
+    "references": {
+      "acc_ref": "max(Acc_72(ctrl_v31_single_g), Acc_72(ctrl_v31_fixed_k0))",
+      "auc_ref": "AUC_72(ctrl_v31_fixed_k0)",
+      "proteins_ref": "Acc_24PROT(ctrl_v31_fixed_k0)"
+    },
+    "pass_predicate_definition": {
+      "acc_gain_ge": "25/10000",
+      "auc_gain_ge": "20/10000",
+      "proteins_acc_change_ge": "-50/10000",
+      "boundary_equality_passes_gain_and_drop": true
+    },
+    "decision_table": [
+      {
+        "priority": 1,
+        "verdict": "INVALID_RUN_BLOCKED",
+        "condition": "not valid"
+      },
+      {
+        "priority": 2,
+        "verdict": "RELEASE_V5_FULL_TO_PHASE2",
+        "candidate": "V5_default",
+        "requires_pass": true,
+        "strict_acc_greater_than": [
+          "ctrl_edge_cls_only_k0",
+          "ctrl_aff_iso_k0",
+          "ctrl_aff_rot_k0",
+          "ctrl_raw_adj_k0"
+        ]
+      },
+      {
+        "priority": 3,
+        "verdict": "RELEASE_EDGE_CLS_ONLY_HOLD_AFF",
+        "candidate": "ctrl_edge_cls_only_k0",
+        "requires_pass": true,
+        "strict_acc_greater_than": []
+      },
+      {
+        "priority": 4,
+        "verdict": "RELEASE_MOD_DEG_CANDIDATE_HOLD_SUM",
+        "candidate": "ctrl_mod_deg_k0",
+        "requires_pass": true,
+        "strict_acc_greater_than": ["ctrl_raw_deg_k0"]
+      },
+      {
+        "priority": 5,
+        "verdict": "HOLD_DEV_STOP",
+        "condition": "otherwise"
+      }
+    ],
+    "phase2_requires_separate_controller_approval": true
+  }
+}
