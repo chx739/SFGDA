@@ -1,0 +1,176 @@
+{
+  "version": "SFGDA-v4",
+  "revision": "R1",
+  "status": "r1_locked_pending_codex_impl_and_tier1_review",
+  "method_name": "CutGain-SpecRFF-GDA",
+  "protocol_category": "exemplar_free_parametric_sfgda_ranking_cut_gain_learning",
+  "research_question": "With the best single-graph SpecRFF ranking fixed, can a source-trained 10-parameter cut-gain decision layer using unlabeled target-graph band-external agreement evidence convert ranking gains into higher graph-level classification accuracy across 72 directed transfers without target labels or source exemplars?",
+  "task": "closed_set_binary_graph_classification",
+  "domain_definition": "single_source_4_domain_node_and_edge_partitions_12_directed_pairs",
+  "evaluation_unit": "graph",
+  "default_external_baseline": {
+    "name": "USBD (KDD 2026)",
+    "permission_track": "separate_synthetic_basis_k20_track",
+    "published_scope_kdd": "Mutagenicity_and_NCI1_node_edge_0_to_123_12_cells",
+    "published_scope_arxiv_envelope": "Mutagenicity_and_NCI1_node_edge_48_cells_15_method_max_69.91pct",
+    "unpublished_cells_display": "dash_no_extrapolation",
+    "table_delta_attribution_primary": "V4_default"
+  },
+  "pretraining_sec23_audit": {
+    "source_run": "SFGDA-v3.1/sfgda-v31-phase1-02",
+    "rescored": true,
+    "base_config": ["rff_only", 10, "cos2", "rw", "ray_2.0"],
+    "A00_72": 68.41,
+    "A01_72": 68.46,
+    "A10_72": 69.43,
+    "A11_72": 69.31,
+    "A10_48_MN": 72.04,
+    "A11_48_MN": 71.44,
+    "A10_wins_48_ext15": 33,
+    "A11_wins_48_ext15": 28,
+    "ceiling_alpha_0.20_72": 73.11,
+    "ceiling_alpha_0.20_48_wins_ext15": 42,
+    "ceiling_alpha_1.00_72": 75.01,
+    "ties_in_g_batches": "233/360",
+    "gate_verdict": "GO_SUFFICIENT_HEADROOM"
+  },
+  "base_ranking_spec": {
+    "inherited_from": "SFGDA-v3.1 R2 / Tier-1 R3 PASS",
+    "dtype": "float64",
+    "encoder_dim": 128,
+    "num_hops": 4,
+    "eps_hop": 0.314159265,
+    "tanh_gain": 1.5,
+    "bias_scale": 0.25,
+    "rff_bands_main": [[0.15, 512], [0.50, 256], [1.50, 256]],
+    "target_affinity_rff_bands": [[0.20, 256], [0.80, 256]],
+    "include_linear_sgc": true,
+    "logreg_l2_reg": 1.0,
+    "logreg_intercept_penalized": false,
+    "logreg_stop_grad_tol": 1e-10,
+    "target_graph_config": {
+      "affinity_mode": "rff_only",
+      "knn": 10,
+      "sim_pow": "cos2",
+      "laplacian": "rw",
+      "gamma_rule": "ray_2.0"
+    }
+  },
+  "cut_layer_spec": {
+    "alpha_default": 0.20,
+    "ridge_default": 0.01,
+    "dim": 10,
+    "source_episode_families": ["random", "nodes", "mean_degree"],
+    "folds_per_family": 5,
+    "episode_rng_base_offset": 4201,
+    "random_only_extra_offsets": [4202, 4203],
+    "perm_graph_rng_offset": 7701,
+    "perm_graph_degree_bin_max_size": 16,
+    "qp_violation_tol": 1e-8,
+    "qp_max_outer_iters": 256,
+    "qp_feasible_warmstart": true,
+    "qp_exact_dual_fallback": true,
+    "tie_tol": 1e-12,
+    "tie_break": "closest_to_k_base_then_smaller_k"
+  },
+  "source_model": {
+    "package_schema_version": "sfgda_v4_cut_v1",
+    "controls_schema_version": "sfgda_v4_ctrl_v1",
+    "allowed_main_top_level_fields": [
+      "schema_version",
+      "model_id",
+      "input_spec",
+      "encoder_spec",
+      "rff_spec",
+      "primal_w",
+      "primal_b",
+      "cut_theta",
+      "config",
+      "sha256_manifest"
+    ],
+    "cut_theta_shape": [10],
+    "cut_theta_dtype": "float64",
+    "cut_theta_nbytes": 80,
+    "source_samples_during_adaptation": false,
+    "source_labels_during_adaptation": false,
+    "fold_models_or_oof_predictions_delivered": false,
+    "synthetic_source_graphs_delivered": 0
+  },
+  "variants": {
+    "primary": "V4_default",
+    "registered_controls": [
+      "ctrl_frozen_f",
+      "ctrl_single_g",
+      "ctrl_fixed_k0_stable",
+      "ctrl_fixed_k0_grouped",
+      "ctrl_oof_threshold",
+      "ctrl_platt",
+      "ctrl_isotonic",
+      "ctrl_pointwise_lr",
+      "ctrl_nograph",
+      "ctrl_with_internal",
+      "ctrl_mse",
+      "ctrl_random_only",
+      "ctrl_perm_graph"
+    ],
+    "dev_sensitivity_exploration": [
+      "sens_alpha_0.10",
+      "sens_alpha_0.40",
+      "sens_ridge_0.001",
+      "sens_ridge_0.1"
+    ],
+    "total_phase1_variants": 18,
+    "phase2_confirm_variants": [
+      "V4_default",
+      "ctrl_frozen_f",
+      "ctrl_single_g",
+      "ctrl_fixed_k0_stable",
+      "ctrl_fixed_k0_grouped",
+      "ctrl_oof_threshold",
+      "ctrl_platt",
+      "ctrl_isotonic",
+      "ctrl_pointwise_lr",
+      "ctrl_nograph"
+    ]
+  },
+  "dataset_registrations": {
+    "phase1_dev": [
+      {"dataset": "Mutagenicity", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "accuracy"},
+      {"dataset": "NCI1", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "accuracy"},
+      {"dataset": "PROTEINS", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [1, 2], "primary_metric": "accuracy"}
+    ],
+    "phase2_confirm_sealed": [
+      {"dataset": "FRANKENSTEIN", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_attributes"], "attribute_kind": "continuous_zscore", "classes": "ascending_official_tu_label_codes_min_to_0_max_to_1_pinned_in_phase2_approval_before_open", "primary_metric": "accuracy", "sealed": true},
+      {"dataset": "ogbg-molhiv", "shifts": ["node", "edge"], "loader": "load_ogb", "fields": ["node_attributes"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "roc_auc", "sealed": true},
+      {"dataset": "DD", "shifts": ["node"], "unavailable_shifts": ["edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [1, 2], "primary_metric": "accuracy", "sealed": true}
+    ]
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "aggregation": {
+    "arithmetic": "exact_rational_fraction",
+    "accuracy_source": "hard_bool_prediction_vector",
+    "roc_auc_source": "unchanged_continuous_scores_g_or_f",
+    "require_v4_and_single_g_auc_exact_parity": true
+  },
+  "phase1_release_gate": {
+    "requires_valid_true": true,
+    "attributed_variant": "V4_default",
+    "arithmetic": "exact_rational_fraction",
+    "g_beat_single_g_min_acc_gain": "25/10000",
+    "simple_control_comparators": [
+      "ctrl_fixed_k0_stable",
+      "ctrl_fixed_k0_grouped",
+      "ctrl_oof_threshold",
+      "ctrl_platt",
+      "ctrl_isotonic"
+    ],
+    "graph_ablation_comparator": "ctrl_nograph",
+    "verdicts": [
+      "RELEASE_V4_FULL_TO_PHASE2",
+      "RELEASE_NOGRAPH_CANDIDATE_HOLD_FULL",
+      "HOLD_DEV_STOP",
+      "INVALID_RUN_BLOCKED"
+    ],
+    "phase2_requires_separate_controller_approval": true
+  }
+}
