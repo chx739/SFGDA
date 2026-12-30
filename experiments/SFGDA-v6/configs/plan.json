@@ -1,0 +1,66 @@
+{
+  "version": "SFGDA-v6",
+  "revision": "R1",
+  "method_name": "Shared Edge Contexts",
+  "design_source_sha256": "eaf9ceada61b9c45bb1d988e885d595ce74ff66c8e5d8136acf5c3a6b4679c3a",
+  "primary": "V6_default",
+  "phase": 1,
+  "phase2_authorized": false,
+  "seeds": [0, 1, 2, 3, 4],
+  "dataset_registrations": {
+    "phase1_dev": [
+      {"dataset": "Mutagenicity", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "accuracy"},
+      {"dataset": "NCI1", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [0, 1], "primary_metric": "accuracy"},
+      {"dataset": "PROTEINS", "shifts": ["node", "edge"], "loader": "load_tu", "fields": ["node_labels"], "attribute_kind": "categorical_vocab", "classes": [1, 2], "primary_metric": "accuracy"}
+    ]
+  },
+  "canonical_key_schema": ["groups", "width", "delta", "lam", "mode", "endpoint_types", "neighbors", "ray_scale", "policy"],
+  "full_grid": {
+    "projection_pairs": [[1, 24], [4, 12], [9, 8]],
+    "delta": [0.0, 0.5, 1.0],
+    "lam": [1.0, 2.0, 4.0],
+    "mode": ["shared", "overlap"],
+    "endpoint_types": [4, 8, 12],
+    "neighbors": [5, 10, 15],
+    "ray_scale": [1.0, 2.0, 4.0],
+    "policy": ["fixed_k0", "zero_thresh"]
+  },
+  "registered_aliases": {
+    "ctrl_frozen": [4, 12, 0.5, 2.0, "none", 0, 0, 0.0, "zero_thresh"],
+    "ctrl_ordinary": [4, 12, 0.5, 2.0, "ordinary", 0, 10, 2.0, "fixed_k0"],
+    "ctrl_overlap": [4, 12, 0.5, 2.0, "overlap", 8, 10, 2.0, "fixed_k0"],
+    "V6_default": [4, 12, 0.5, 2.0, "shared", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_global": [4, 12, 0.5, 2.0, "global", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_edge": [4, 12, 0.5, 2.0, "edge", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_half": [4, 12, 0.5, 2.0, "half", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_reverse": [4, 12, 0.5, 2.0, "reverse", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_one_type": [4, 12, 0.5, 2.0, "shared", 1, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_frozen": [1, 24, 1.0, 2.0, "none", 0, 0, 0.0, "zero_thresh"],
+    "ctrl_v5_best": [1, 24, 1.0, 2.0, "ordinary", 0, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_overlap": [1, 24, 1.0, 2.0, "overlap", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_shared": [1, 24, 1.0, 2.0, "shared", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_global": [1, 24, 1.0, 2.0, "global", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_edge": [1, 24, 1.0, 2.0, "edge", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_half": [1, 24, 1.0, 2.0, "half", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_reverse": [1, 24, 1.0, 2.0, "reverse", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_v5_one_type": [1, 24, 1.0, 2.0, "shared", 1, 10, 2.0, "fixed_k0"],
+    "ctrl_release_frozen": [1, 16, 1.0, 1.0, "none", 0, 0, 0.0, "zero_thresh"],
+    "ctrl_release_ordinary": [1, 16, 1.0, 1.0, "ordinary", 0, 10, 2.0, "fixed_k0"],
+    "ctrl_release_overlap": [1, 16, 1.0, 1.0, "overlap", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_release_shared": [1, 16, 1.0, 1.0, "shared", 8, 10, 2.0, "fixed_k0"],
+    "ctrl_zero": [4, 12, 0.5, 2.0, "shared", 8, 10, 2.0, "zero_thresh"]
+  },
+  "source_model_package": {
+    "schema_version": "SFGDA-v6-1",
+    "allowed_top_level_fields": ["schema_version", "model_key", "input_spec", "encoder_spec", "rff_spec", "edge_spec", "primal_w", "primal_b", "edge_svec_B", "config", "sha256_manifest"],
+    "edge_spec_fields": ["groups", "width", "delta", "lambda", "alpha_effective"]
+  },
+  "budget": {"models": 28, "keys": 2984, "tracks": 1526, "grid": 2916, "sources": 120, "fits": 3360, "transfers": 360, "logical_rows": 1074240},
+  "gate": {
+    "strict_acc": ["ctrl_overlap", "ctrl_ordinary", "ctrl_v5_best", "ctrl_edge", "ctrl_global"],
+    "noninferior_auc_zero_margin": ["ctrl_overlap", "ctrl_v5_best"],
+    "outcomes": ["INVALID", "SUPPORTED_DEV", "HOLD_DEV_STOP"]
+  },
+  "exploratory_selection": "all_keys_by_exact_mean_72_accuracy_desc_then_auc_desc_then_typed_key_asc",
+  "allow_retries": 0
+}
