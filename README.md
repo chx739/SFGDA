@@ -4,9 +4,9 @@
 
 本仓库研究**图级闭集分类（Graph-Level Closed-Set Binary Classification）**在源数据不可访问、目标端严格无标签（`K=0`）条件下的无源图域适应方法。全部正式实验遵循统一的[无源协议](docs/source_free_protocol.md)与[实验 SOP](docs/experiment_sop.md)：预注册设计 + 独立 Codex 逐行源码复核 `PASS` + 仓库外只读批准凭证 + Linux Landlock 角色隔离 + 联合 `BLIND FREEZE` + 独立双次逐字节复算 **`rescored=True`**。
 
-## 研究进展总览（v1 → v6.1）
+## 研究进展总览（v1 → v7）
 
-默认外部对比基线为 **USBD（KDD '26）**，详见[基线登记](docs/baseline.md)。原开发基准为 Mutagenicity、NCI1、PROTEINS。2026-12-31 经用户单独授权，[v6.1](experiments/SFGDA-v6.1/README.md) 已完成 FRANKENSTEIN、DD、ogbg-molhiv 五个外部划分上的四版本固定配置盲测。下表各旧版的封存描述记录当时状态。后续开发应披露这些划分的使用历史。
+默认外部对比基线为 **USBD（KDD '26）**，详见[基线登记](docs/baseline.md)。原开发基准为 Mutagenicity、NCI1、PROTEINS。[v6.1](experiments/SFGDA-v6.1/README.md) 完成 FRANKENSTEIN、DD、ogbg-molhiv 的四版本固定配置对照。自 [v7](experiments/SFGDA-v7/README.md) 起，这五个扩展划分也已用于搜索。下表保留旧版本在各自实验结束时的封存记录。六个数据集现均属于开发范围。
 
 | 版本 | 核心思想与方法 | 评测范围与搜索规模 | 独立复核与复算 | 核心实证结论 | 文档与报告入口 |
 |---|---|---|---|---|---|
@@ -21,8 +21,28 @@
 | **[SFGDA-v5](experiments/SFGDA-v5/README.md)** | `EdgeSpecRFF-GDA`：节点求和前跨跳模块度中心化边交互矩阵 $C(G)$ + 单次凸联合学习 $B$ + 谱根 $M=\|B\|^{1/2}$ 桥接目标亲和图（主模型增 16.6 KB） | 全量 6 开发基准（5 种子，9,120 凸拟合 / 36 别名 + **1,528 格点全量源/目标搜索** 550,080 评测行，耗时 `34m 14s`） | **PASS**（R2 设计 + 零接触 Tier-1 R2，18+31 单测）· **`rescored=True`** | **全系列首次门控通过 `RELEASE_MOD_DEG_CANDIDATE_HOLD_SUM`**：活跃度归一候选 **`ctrl_mod_deg_k0`** 达 **`69.82% / 73.24%`**（`ctrl_mod_deg_zero` **`69.83% / 73.24%`**，`V5_default` `69.73% / 73.22%`，USBD `0→{1,2,3}` 4/4 集均胜）；1,528 格点单模型开发最优 `mod_deg, q=24, λ=2.0` **首次突破 70% 达 `70.14% / 73.72%`**（最高 AUC **`73.77%`**）；实证跨跳模块度为主导引擎，确认池仍保持 100% 封锁待独立审批 | [Idea](experiments/SFGDA-v5/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v5/docs/EXPERIMENT_DESIGN.md) · [SUMMARY](experiments/SFGDA-v5/reports/SUMMARY.md) · [ANALYSIS](experiments/SFGDA-v5/reports/ANALYSIS.md) |
 | **[SFGDA-v6](experiments/SFGDA-v6/README.md)** | 以共同连接环境还原目标近邻间应保留的预测差，结合分组投影与有符号传播 | 6 个开发划分 × 12 方向 × 5 种子，3,360 次拟合，2,984 项配置，1,074,240 条评测 | **PASS**（Tier-1 R1，22+31 项测试）· **`rescored=True`** | **`HOLD_DEV_STOP`**。默认 70.02 / 73.63，较仅按重叠降权 +0.0071 / −0.0543 pp。事后统一最优 70.36 / 74.09，移除差值后仍达 70.34 / 74.09。确认池封存 | [原稿](experiments/SFGDA-v6/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v6/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v6/reports/SUMMARY.md) · [分析](experiments/SFGDA-v6/reports/ANALYSIS.md) |
 | **[SFGDA-v6.1](experiments/SFGDA-v6.1/README.md)** | v3.1、v4、v5、v6 的固定配置外部对照 | FRANKENSTEIN Node/Edge、DD Node 的 36 项 Accuracy，ogbg-molhiv Node/Edge 的 24 项 ROC-AUC，17 个条件，5 个种子 | **PASS**，15+31 项测试与四版编码核对，**`rescored=True`** | **NOT_SUPPORTED**。v6 默认相对仅重叠降权，TU +0.0349 pp、OGB −0.0615 pp。v6 开发预选键的 ogbg-molhiv ROC-AUC 为 65.23%，较 v5 开发预选键高 0.86 pp | [设计](experiments/SFGDA-v6.1/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v6.1/reports/SUMMARY.md) · [分析](experiments/SFGDA-v6.1/reports/ANALYSIS.md) |
+| **[SFGDA-v7](experiments/SFGDA-v7/README.md)** | 在 v6 普通传播上学习边结构角色间的低秩交互 | 六个数据集，11 个划分，五个种子，482 项配 3 个同轮 v6 对照，320,100 条评测 | **PASS**，RC4 专项 39 项、共享 31 项、压力 5 项通过，**`rescored=True`** | **NOT_SUPPORTED**。默认原 72 项 Accuracy 70.28%，TU108 Accuracy 66.16%（+0.24 pp），ogbg-molhiv ROC-AUC 65.13%（−0.03 pp）。点差相对同轮普通传播。原 72 项事后统一最优 70.70% | [设计](experiments/SFGDA-v7/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v7/reports/SUMMARY.md) · [分析](experiments/SFGDA-v7/reports/ANALYSIS.md) · [执行记录](experiments/SFGDA-v7/reports/EVIDENCE.md) |
 
 完整台账见 [experiments/README.md](experiments/README.md)。
+
+## 与 USBD（KDD '26 原文 0→{1,2,3}）逐方向对比（Accuracy %）
+
+下表为 v7 的五种子均值。V7-0374 是预注册默认配置，V7-0203 是根据原开发 72 项统一选择的事后配置。两者均未按这 12 格单独选参。括号中为相对原文的百分点差，粗体表示严格胜出。USBD 与本项目的训练权限不同，详见[比较范围及完整十二方向](experiments/SFGDA-v7/README.md)。
+
+| 配置 / 方向 | Mutagenicity Node | Mutagenicity Edge | NCI1 Node | NCI1 Edge | 12 格均值 | 相对 USBD（pp） | 胜出格数 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| USBD 0→1 | 75.10 | 73.20 | 62.10 | 63.40 | — | — | — |
+| V7-0374 0→1 | **80.46** (+5.36) | **79.02** (+5.82) | **77.35** (+15.25) | **75.52** (+12.12) | — | — | — |
+| V7-0203 0→1 | **81.00** (+5.90) | **79.54** (+6.34) | **76.77** (+14.67) | **74.92** (+11.52) | — | — | — |
+| USBD 0→2 | 72.00 | 71.90 | 58.00 | 57.70 | — | — | — |
+| V7-0374 0→2 | **72.77** (+0.77) | 71.72 (-0.18) | **67.52** (+9.52) | **66.06** (+8.36) | — | — | — |
+| V7-0203 0→2 | **73.95** (+1.95) | **72.49** (+0.59) | **66.64** (+8.64) | **65.18** (+7.48) | — | — | — |
+| USBD 0→3 | 65.10 | 64.20 | 67.60 | 69.40 | — | — | — |
+| V7-0374 0→3 | **67.72** (+2.62) | **67.94** (+3.74) | 57.16 (-10.44) | 53.41 (-15.99) | — | — | — |
+| V7-0203 0→3 | **66.49** (+1.39) | **68.11** (+3.91) | 55.76 (-11.84) | 52.11 (-17.29) | — | — | — |
+| USBD 三方向 | 70.73 | 69.77 | 62.57 | 63.50 | 66.64 | — | — |
+| V7-0374 三方向 | **73.65** (+2.92, 3/3) | **72.89** (+3.13, 2/3) | **67.34** (+4.78, 2/3) | **65.00** (+1.50, 2/3) | 69.72 | +3.08 | 9/12 |
+| V7-0203 三方向 | **73.81** (+3.08, 3/3) | **73.38** (+3.61, 3/3) | **66.39** (+3.82, 2/3) | **64.07** (+0.57, 2/3) | 69.41 | +2.77 | 10/12 |
 
 ## 仓库结构与流程文档
 
@@ -32,11 +52,11 @@
 
 | 数据集 | 节点数划分 | 边数划分 | 当前阶段定位 |
 |---|---|---|---|
-| `Mutagenicity` | 有 | 有 | Phase 1 开发集（v1–v6 已测） |
-| `NCI1` | 有 | 有 | Phase 1 开发集（v2.1–v6 已测） |
-| `PROTEINS` | 有 | 有 | Phase 1 开发集（v2.1–v6 已测） |
-| `FRANKENSTEIN` | 有 | 有 | v6.1 外部固定对照已完成，Accuracy |
-| `ogbg-molhiv`（`molhiv`） | 有 | 有 | v6.1 外部固定对照已完成，ROC-AUC |
-| `DD` | 有 | 未提供 | v6.1 外部固定对照已完成，Accuracy |
+| `Mutagenicity` | 有 | 有 | Phase 1 开发集（v1–v7 已测） |
+| `NCI1` | 有 | 有 | Phase 1 开发集（v2.1–v7 已测） |
+| `PROTEINS` | 有 | 有 | Phase 1 开发集（v2.1–v7 已测） |
+| `FRANKENSTEIN` | 有 | 有 | v6.1 固定对照与 v7 开发搜索已完成，Accuracy |
+| `ogbg-molhiv`（`molhiv`） | 有 | 有 | v6.1 固定对照与 v7 开发搜索已完成，ROC-AUC |
+| `DD` | 有 | 未提供 | v6.1 固定对照与 v7 开发搜索已完成，Accuracy |
 
 新实验版本请从 [experiments/_template](experiments/_template/README.md) 初始化。

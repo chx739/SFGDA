@@ -1,0 +1,52 @@
+{
+  "version": "SFGDA-v7",
+  "revision": "R2",
+  "supersedes": "sfgda-v7-all-01",
+  "change_scope": "stable residual Newton increments and scheduling order only, fresh independent run",
+  "phase": 1,
+  "scope": "all V7 and three fresh V6 paired anchors",
+  "primary": "V7-0374",
+  "comparator": "V6-2876",
+  "reference": "V6-2941",
+  "frozen": "V6-2875",
+  "anchors": ["V6-2875", "V6-2876", "V6-2941"],
+  "roster_sha256": "96d4967ed42275796a3683fda092a69a476f58d05b0a2192f2190d6e96649268",
+  "model_manifest_sha256": "c1a65f933608f025d950c23cf525b5cbe872e6be59c6c05dd4319e446b54c0dd",
+  "historical_approval_sha256": {
+    "v6": "bbf565d81051393bd1a83901b818e6c1af71730c15f9f8789cd259762984ff97",
+    "v61": "7467fa80b7e9c1061d4733283983b9ac91476d867d96ea083f105e229c527bb6"
+  },
+  "frankenstein_codes": [-1, 1],
+  "budget": {
+    "sources": 220,
+    "transfers": 660,
+    "logical_rows": 320100,
+    "v7_rows": 318120,
+    "v6_rows": 1980,
+    "conditions": 485,
+    "eligible_v7": 144,
+    "residual_slots": 35200,
+    "large_worker_cap": 8
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "usbd_kdd": {
+    "Mutagenicity_node": ["75.1", "72.0", "65.1"],
+    "Mutagenicity_edge": ["73.2", "71.9", "64.2"],
+    "NCI1_node": ["62.1", "58.0", "67.6"],
+    "NCI1_edge": ["63.4", "57.7", "69.4"]
+  },
+  "usbd_published": {
+    "FRANKENSTEIN_node": ["68.4", "68.0", "61.9", "65.6", "64.4", "63.1", "65.7", "68.2", "62.1", "62.2", "67.9", "63.7"],
+    "FRANKENSTEIN_edge": ["67.7", "61.1", "62.3", "68.0", "64.1", "62.1", "63.2", "68.3", "61.7", "65.7", "60.9", "65.6"],
+    "DD_node": ["52.6", "66.8", "72.8", "82.1", "80.1", "86.5", "80.8", "62.5", "83.7", "63.7", "80.9", "80.8"],
+    "ogbg-molhiv_node": ["64.6", "65.1", "65.2", "66.5", "64.8", "70.2", "63.6", "67.1", "69.3", "65.6", "65.4", "65.9"],
+    "ogbg-molhiv_edge": ["64.7", "64.5", "64.3", "65.5", "65.7", "69.2", "62.7", "67.8", "70.4", "62.1", "65.9", "67.6"]
+  },
+  "envelope": {
+    "Mutagenicity_node": ["75.1", "72.0", "65.2", "72.6", "73.8", "66.9", "73.5", "77.6", "65.2", "67.4", "77.6", "75.1"],
+    "Mutagenicity_edge": ["73.2", "71.9", "64.2", "73.9", "72.7", "67.1", "73.7", "77.6", "66.8", "72.8", "78.7", "75.0"],
+    "NCI1_node": ["62.1", "58.7", "68.5", "74.3", "65.7", "68.5", "74.8", "65.5", "67.2", "73.7", "61.0", "65.2"],
+    "NCI1_edge": ["63.4", "57.7", "69.4", "76.2", "65.7", "71.3", "75.9", "65.9", "70.6", "75.4", "64.3", "65.2"]
+  },
+  "allowed_retries": 0
+}

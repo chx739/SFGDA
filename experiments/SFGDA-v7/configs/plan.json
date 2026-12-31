@@ -1,0 +1,293 @@
+{
+  "version": "SFGDA-v7",
+  "status": "V7_MODEL_REVIEWED_FULL_SEARCH_DESIGN_ONLY",
+  "model_review": {
+    "scope": "V7 standalone model, controls and public interfaces, R2",
+    "verdict": "PASS",
+    "manifest_sha256": "c1a65f933608f025d950c23cf525b5cbe872e6be59c6c05dd4319e446b54c0dd",
+    "review_sha256": "8a9cdfb427c94f34781673c79810d0fc8cd49c20aced64e5733dc0e80aac55b7",
+    "full_search_executed": false
+  },
+  "study": "Multi-version exhaustive development comparison",
+  "source_commit": "8c0975c3ff4e6d4c593124dbb1b2b8248680a944",
+  "draft_sha256": "ae99ca1de5c3365677110d5c99b3b2284b53af18c9ac69ac64a845aeb0c19bae",
+  "research_question": "Does a source-supervised structural role residual improve the frozen V6 ordinary anchor across graph shifts?",
+  "task": "closed_set_binary_graph_classification",
+  "domain_definition": "4 disjoint domains within each registered partition",
+  "evaluation_unit": "one graph",
+  "seeds": [0, 1, 2, 3, 4],
+  "directions": ["0→1", "0→2", "0→3", "1→0", "1→2", "1→3", "2→0", "2→1", "2→3", "3→0", "3→1", "3→2"],
+  "dataset_registrations": [
+    {
+      "dataset": "Mutagenicity",
+      "shifts": ["node", "edge"],
+      "loader": "load_tu",
+      "fields": ["node_labels"],
+      "attribute_kind": "categorical_vocab",
+      "classes": [0, 1],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "NCI1",
+      "shifts": ["node", "edge"],
+      "loader": "load_tu",
+      "fields": ["node_labels"],
+      "attribute_kind": "categorical_vocab",
+      "classes": [0, 1],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "PROTEINS",
+      "shifts": ["node", "edge"],
+      "loader": "load_tu",
+      "fields": ["node_labels"],
+      "attribute_kind": "categorical_vocab",
+      "classes": [1, 2],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "FRANKENSTEIN",
+      "shifts": ["node", "edge"],
+      "loader": "load_tu",
+      "fields": ["node_attributes"],
+      "attribute_kind": "continuous_zscore",
+      "classes": "ascending_official_tu_label_codes_min_to_0_max_to_1_pinned_in_phase2_approval_before_open",
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "DD",
+      "shifts": ["node"],
+      "unavailable_shifts": ["edge"],
+      "loader": "load_tu",
+      "fields": ["node_labels"],
+      "attribute_kind": "categorical_vocab",
+      "classes": [1, 2],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "ogbg-molhiv",
+      "shifts": ["node", "edge"],
+      "loader": "load_ogb",
+      "fields": ["node_attributes"],
+      "attribute_kind": "categorical_vocab",
+      "classes": [0, 1],
+      "primary_metric": "roc_auc"
+    }
+  ],
+  "source_model": {
+    "origin": "current single-source support",
+    "access_mode": "frozen after handoff",
+    "v7_header_fields": ["schema_version", "config", "role_order", "role_bins", "q_eff", "base_bytes", "integrity_manifest"],
+    "v7_body_order": ["v6_base", "Q", "U_scaled"],
+    "identity": "seed and source in v6_base.config, feature and tau in outer config, readout in roster",
+    "source_samples_during_adaptation": false,
+    "source_labels_during_adaptation": false
+  },
+  "target_access": {
+    "label_budget_for_adaptation": 0,
+    "visibility": "one full unlabelled target only",
+    "order": "ascending gid",
+    "state_reset": "each transfer",
+    "backpropagation": false
+  },
+  "primary_method": "V7_default",
+  "primary_baseline": "V6_rank22",
+  "primary_metric": {
+    "TU108": "accuracy",
+    "OGB24": "roc_auc"
+  },
+  "aggregation": "mean within direction across 5 seeds, then macro within each declared group. Do not pool disparate metrics.",
+  "primary_hypotheses": {
+    "H1": "V7_default > V6_rank22 in TU108 Accuracy and OGB24 ROC-AUC",
+    "H2": "V7_default > V6_rank22 and V6_devbest in legacy TU72 Accuracy; report MN48 separately",
+    "H3": "matched feature and supervision contrasts as registered"
+  },
+  "model_selection": {
+    "primary": "fixed before scores",
+    "tuning": "posthoc_development_only",
+    "primary_exploratory_key_order": ["legacy72_accuracy_desc", "legacy72_roc_auc_desc", "typed_key_asc"],
+    "additional_global_profiles": [
+      ["TU108_accuracy_desc", "TU108_roc_auc_desc", "typed_key_asc"],
+      ["OGB24_roc_auc_desc", "typed_key_asc"]
+    ],
+    "no_per_cell_assembly": true
+  },
+  "search": {
+    "scope": "exhaust each registered family and union with controls, no dataset-dependent changes or racing",
+    "v31": {
+      "plan_sha256": "ae37a24d9169190d6f09734fae998d4f7687dc1758ee12a20bbd6a703115dd90",
+      "keys": "specrff_adapt.GRID plus four narrow and linear controls",
+      "grid_sha256": "3d818aab1fdf09c621b9d9bef4d99fddec9321fa3768fefc4e549a62536573b1",
+      "primary_family": 109,
+      "keys_total": 113,
+      "continuous_tracks": 113
+    },
+    "v4": {
+      "plan_sha256": "c3298224487039315c09b3e2cc65191cf5ce45092273b4288376ab6824431d9a",
+      "inherited_keys": 18,
+      "main_qp_product": {
+        "alpha": ["0.10", "0.20", "0.40"],
+        "ridge": ["0.001", "0.01", "0.1"]
+      },
+      "intersection": 5,
+      "keys_total": 22,
+      "continuous_tracks": 2,
+      "foldsets": "3x5 primary folds and additional 2x5 random controls"
+    },
+    "v5": {
+      "plan_sha256": "9a742fa921938dc0171b57df1728a8ddb3007c8365fbc4c0a6798b23db814493",
+      "keys": "edge_adapt.ALL_KEYS = union of src_grid, tgt_grid and all registered aliases",
+      "all_keys_sha256": "57e139fc9ba324d2300f6ca2a9438a9a5ecba33b79481aed9ca6593b094f899b",
+      "eligible_single_model": 1526,
+      "keys_total": 1528,
+      "continuous_tracks": 802
+    },
+    "v6": {
+      "plan_sha256": "ca27a9f1f599f24ece2fa511b3dc385fa79434f40a713d489e3a3d0577563a3a",
+      "keys": "grid.ALL_KEYS with frozen and ordinary per source",
+      "keys_total": 2984,
+      "continuous_tracks": 1526,
+      "rank22": [9, 8, 1.0, 4.0, "ordinary", 0, 10, 2.0, "fixed_k0"],
+      "devbest": [9, 8, 1.0, 4.0, "shared", 4, 10, 4.0, "fixed_k0"]
+    },
+    "v61": {
+      "plan_sha256": "7717679d017acbdb279c85ead7d9db09f1ca8469d4a5576286304dc7e239b718",
+      "scope": "17 named references mapped to earlier keys, no new search family"
+    },
+    "v7": {
+      "source_base": [9, 8, 1, 4],
+      "operator": {
+        "power": "cos2",
+        "neighbors": 10,
+        "ray_scale": 2,
+        "gamma_from": "f0",
+        "adjacency_from": "base only",
+        "k0_from": "f",
+        "ranking_from": "g"
+      },
+      "roles": ["girth3", "girth4", "girth5", "girth6", "long_cycle", "bridge"],
+      "role_partitions": {
+        "fine6": [
+          [1],
+          [2],
+          [3],
+          [4],
+          [5],
+          [6]
+        ],
+        "coarse4": [
+          [1, 2],
+          [3, 4],
+          [5],
+          [6]
+        ]
+      },
+      "source_axes": ["bins", "tau", "rank_cap", "lambda_R", "direction_prop_weight", "fit_prop_weight"],
+      "source_product": {
+        "bins": ["fine6", "coarse4"],
+        "tau": [0, 4, 16],
+        "rank_cap": [1, 2],
+        "lambda_R": [1, 4, 16],
+        "direction_prop_weight": [0, 0.5],
+        "fit_prop_weight": [0, 0.5]
+      },
+      "default": ["fine6", 4, 2, 4, 0.5, 0.5],
+      "additional_feature_controls": ["counts_shares", "counts_shares_means", "weighted_moments", "global_center", "extra_global_18_groups", "random_Q", "variance_Q", "full_I15"],
+      "joint_source_target_graph_product": {
+        "neighbors": [5, 10, 15],
+        "ray_scale": [1, 2, 4],
+        "default_residual_only": true,
+        "subtract_center": 1
+      },
+      "readouts": ["f_zero", "g_fixed_k0", "g_zero"],
+      "default_readout": "g_fixed_k0",
+      "additional_count_rank_controls": ["rank_g0_count_f", "rank_g_count_f0"],
+      "source_product_count": 144,
+      "correction_fits_max_per_source": 160,
+      "keys_total": 482,
+      "continuous_tracks": 320,
+      "reference_track": "rank_g0_count_f uses V6-2876 g0",
+      "continuous_score_by_readout": {
+        "f_zero": "f",
+        "g_zero": "g",
+        "g_fixed_k0": "g",
+        "rank_g0_count_f": "g0",
+        "rank_g_count_f0": "g"
+      },
+      "svd_relative_floor": 1e-10,
+      "gradient_relative_tolerance": 1e-7,
+      "lbfgs_history": 20,
+      "lbfgs_steps": 400,
+      "propagation_max_steps": 500,
+      "propagation_tolerance": 1e-12,
+      "key_schema": ["feature", "bins", "tau", "rank_cap", "lambda_R", "direction_prop_weight", "fit_prop_weight", "neighbors", "ray_scale", "readout"],
+      "solver": {
+        "type": "LBFGS",
+        "fallback": "Newton-CG verified Armijo",
+        "residual_offset": "f0",
+        "intercept": false,
+        "source_scale": "single beta folded into U only",
+        "skip_if_rank_zero": true
+      }
+    },
+    "budget": {
+      "datasets": 6,
+      "splits": 11,
+      "directions": 132,
+      "source_units": 220,
+      "transfers": 660,
+      "keys_per_transfer": 5129,
+      "continuous_tracks_per_transfer_before_cross_version_reuse": 2764,
+      "continuous_tracks_after_g0_reference": 2763,
+      "continuous_tracks_after_v31_v4_sharing": 2761,
+      "v4_qp_heads_cap": 2860,
+      "v4_other_heads_cap": 1100,
+      "logical_rows": 3385140,
+      "base_full_fits_cap": 23540,
+      "oof_fits_cap": 5500,
+      "v7_correction_fits_cap": 35200,
+      "wall_hours_target": 24,
+      "assumption": "analytical only; no timing run",
+      "planning_model": {
+        "logistic_newton_steps": 10,
+        "ogb_n_proxy": 10282,
+        "ogb_input_width_proxy": 128,
+        "main_float64_pflop": 20.6,
+        "effective_tflops_assumed": 0.45,
+        "v7_full_gradient_passes": 80,
+        "v7_design_read_tb": 870.6,
+        "effective_memory_gb_per_s": 75,
+        "other_allowance_h": 8,
+        "standalone_timing_run": false
+      },
+      "logical_rows_by_version": [74580, 14520, 1008480, 1969440, 318120]
+    },
+    "roster": {
+      "path": "reports/SEARCH_ROSTER.csv",
+      "sha256": "96d4967ed42275796a3683fda092a69a476f58d05b0a2192f2190d6e96649268",
+      "per_version_eligible": [109, 9, 1526, 2984, 144],
+      "anchors": {
+        "V31_frozen": "V31-0005",
+        "V31_devbest": "V31-0021",
+        "V31_default": "V31-0084",
+        "V4_fixed_k0": "V4-0002",
+        "V4_default": "V4-0018",
+        "V5_release_frozen": "V5-0134",
+        "V5_release": "V5-0137",
+        "V5_devbest_frozen": "V5-0225",
+        "V5_devbest": "V5-0228",
+        "V5_frozen": "V5-0386",
+        "V5_default": "V5-0773",
+        "V6_frozen": "V6-1443",
+        "V6_overlap": "V6-1471",
+        "V6_default": "V6-1527",
+        "V6_devbest_frozen": "V6-2875",
+        "V6_rank22": "V6-2876",
+        "V6_devbest_overlap": "V6-2887",
+        "V6_devbest": "V6-2941",
+        "V7_default": "V7-0374"
+      }
+    }
+  },
+  "failure_policy": "fail closed on numerical, scope, identity, missing cell, single-class evaluation or reproducibility failure. Preserve all attempts and historical gates. No partial ranking."
+}
