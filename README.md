@@ -22,8 +22,21 @@
 | **[SFGDA-v6](experiments/SFGDA-v6/README.md)** | 以共同连接环境还原目标近邻间应保留的预测差，结合分组投影与有符号传播 | 6 个开发划分 × 12 方向 × 5 种子，3,360 次拟合，2,984 项配置，1,074,240 条评测 | **PASS**（Tier-1 R1，22+31 项测试）· **`rescored=True`** | **`HOLD_DEV_STOP`**。默认 70.02 / 73.63，较仅按重叠降权 +0.0071 / −0.0543 pp。事后统一最优 70.36 / 74.09，移除差值后仍达 70.34 / 74.09。确认池封存 | [原稿](experiments/SFGDA-v6/docs/DESIGN_DRAFT_CN.md) · [设计](experiments/SFGDA-v6/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v6/reports/SUMMARY.md) · [分析](experiments/SFGDA-v6/reports/ANALYSIS.md) |
 | **[SFGDA-v6.1](experiments/SFGDA-v6.1/README.md)** | v3.1、v4、v5、v6 的固定配置外部对照 | FRANKENSTEIN Node/Edge、DD Node 的 36 项 Accuracy，ogbg-molhiv Node/Edge 的 24 项 ROC-AUC，17 个条件，5 个种子 | **PASS**，15+31 项测试与四版编码核对，**`rescored=True`** | **NOT_SUPPORTED**。v6 默认相对仅重叠降权，TU +0.0349 pp、OGB −0.0615 pp。v6 开发预选键的 ogbg-molhiv ROC-AUC 为 65.23%，较 v5 开发预选键高 0.86 pp | [设计](experiments/SFGDA-v6.1/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v6.1/reports/SUMMARY.md) · [分析](experiments/SFGDA-v6.1/reports/ANALYSIS.md) |
 | **[SFGDA-v7](experiments/SFGDA-v7/README.md)** | 在 v6 普通传播上学习边结构角色间的低秩交互 | 六个数据集，11 个划分，五个种子，482 项配 3 个同轮 v6 对照，320,100 条评测 | **PASS**，RC4 专项 39 项、共享 31 项、压力 5 项通过，**`rescored=True`** | **NOT_SUPPORTED**。默认原 72 项 Accuracy 70.28%，TU108 Accuracy 66.16%（+0.24 pp），ogbg-molhiv ROC-AUC 65.13%（−0.03 pp）。点差相对同轮普通传播。原 72 项事后统一最优 70.70% | [设计](experiments/SFGDA-v7/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v7/reports/SUMMARY.md) · [分析](experiments/SFGDA-v7/reports/ANALYSIS.md) · [执行记录](experiments/SFGDA-v7/reports/EVIDENCE.md) |
+| **[五版联合搜索](experiments/SFGDA-v7/joint/README.md)** | v3.1、v4、v5、v6、v7 的统一评估与参数敏感性 | 六个数据集、5,129 个条件、4,772 个合格候选，3,385,140 条逻辑评测 | **PASS**，J3 联合 29 项、共享 31 项，**`rescored=True`** | 按各视图分别事后选优，v7 的原 72 项 Accuracy 70.70%、TU108 Accuracy 66.49%，v6 的 ogbg-molhiv ROC-AUC 65.35%。三个结果来自不同配置 | [汇总](experiments/SFGDA-v7/joint/reports/SUMMARY.md) · [分析](experiments/SFGDA-v7/joint/reports/ANALYSIS.md) · [全表](experiments/SFGDA-v7/joint/reports/GRID.csv) · [证据](experiments/SFGDA-v7/joint/reports/EVIDENCE.md) |
 
 完整台账见 [experiments/README.md](experiments/README.md)。
+
+## 五版联合搜索（开发探索，%）
+
+| 版本 | 选优候选 / 总数 | 原 72 项 Accuracy | TU108 Accuracy | ogbg-molhiv ROC-AUC |
+|---|---:|---:|---:|---:|
+| v3.1 | 109 / 113 | 69.31 · V31-0021 | 65.16 · V31-0023 | 64.19 · V31-0037 |
+| v4 | 9 / 22 | 69.37 · V4-0014 | 64.66 · V4-0014 | 63.87 · V4-0014 至 V4-0022 |
+| v5 | 1,526 / 1,528 | 70.14 · V5-0228 | 65.82 · V5-1467 | 64.76 · V5-0209、V5-0210 |
+| v6 | 2,984 / 2,984 | 70.36 · V6-2941 | 66.06 · V6-2979 | **65.35 · V6-0908、V6-0909** |
+| v7 | 144 / 482 | **70.70 · V7-0203** | **66.49 · V7-0074** | 65.24 · V7-0472 |
+
+三列在各版预先登记的合格候选中独立选优，每个 ID 固定覆盖全部划分。两组 Accuracy 先按对应 Accuracy、再按同组 ROC-AUC 排序，ogbg-molhiv 仅按连续分数 ROC-AUC 排序。并列按原类型键升序。诊断对照不参加选优。[完整比较](experiments/SFGDA-v7/joint/README.md)另列默认值、逐方向结果与未入选对照中的高分。联合搜索用 CPU 计算，显卡编号用于作业分队。v7 复用首轮预测并再次评分，两轮结果是同一次观测。
 
 ## 与 USBD（KDD '26 原文 0→{1,2,3}）逐方向对比（Accuracy %）
 

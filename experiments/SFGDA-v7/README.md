@@ -2,7 +2,7 @@
 
 **默认方法 V7-0374 未通过预注册主检验。** 在五个 TU 数据集上，Accuracy 比同轮普通传播 V6-2876 高 0.24 个百分点。ogbg-molhiv 的 ROC-AUC 低 0.03 个百分点。原开发 72 项 Accuracy 为 70.28%，也未超过同轮两个 v6 锚点。分子图上的改善被 PROTEINS 的损失抵消。
 
-[用户原稿](docs/DESIGN_DRAFT_CN.md) · [实验设计](docs/EXPERIMENT_DESIGN.md) · [执行登记](docs/EXECUTION.md) · [数据协议](datasets/README.md) · [完整结果](reports/SUMMARY.md) · [机制分析](reports/ANALYSIS.md) · [执行与复核证据](reports/EVIDENCE.md) · [配置表](reports/GRID.csv) · [方向表](reports/DIRECTIONS.csv)
+[五版全量搜索结果](joint/README.md) · [用户原稿](docs/DESIGN_DRAFT_CN.md) · [实验设计](docs/EXPERIMENT_DESIGN.md) · [执行登记](docs/EXECUTION.md) · [数据协议](datasets/README.md) · [完整结果](reports/SUMMARY.md) · [机制分析](reports/ANALYSIS.md) · [执行与复核证据](reports/EVIDENCE.md) · [配置表](reports/GRID.csv) · [方向表](reports/DIRECTIONS.csv)
 
 ## 六数据集结果（%）
 
@@ -135,7 +135,19 @@ ROC-AUC（%）
 
 [联合执行登记](joint/PLAN.md) · [5,129 项清单](reports/SEARCH_ROSTER.csv) · [参数计划](configs/plan.json) · [预算估计](reports/BUDGET.md) · [联合源码复核](joint/reports/REVIEW.md)
 
-联合搜索重新生成旧四版 4,647 项，以同轮三个 v6 对照交叉核验，复用经核对的 v7 盲输出并再次评分。两轮的 v7 结果属于同一次观测。
+[五版对比与方向表](joint/README.md) · [完整报告](joint/reports/SUMMARY.md) · [参数敏感性与机制](joint/reports/ANALYSIS.md) · [全量 CSV](joint/reports/GRID.csv) · [复算及成本](joint/reports/EVIDENCE.md)
+
+2027-01-01 已完成 `sfgda-joint-01`，`rescored=True`。联合搜索重新生成旧四版 4,647 项，以同轮三个 v6 对照交叉核验，复用经核对的 v7 盲输出并再次评分。两轮的 v7 结果属于同一次观测。两个阶段均使用 CPU 数值计算，GPU 编号只用于队列与硬件记录。
+
+| 版本 | 选优候选 / 总数 | 原 72 项 Accuracy | TU108 Accuracy | ogbg-molhiv ROC-AUC |
+|---|---:|---:|---:|---:|
+| v3.1 | 109 / 113 | 69.31 · V31-0021 | 65.16 · V31-0023 | 64.19 · V31-0037 |
+| v4 | 9 / 22 | 69.37 · V4-0014 | 64.66 · V4-0014 | 63.87 · V4-0014 至 V4-0022 |
+| v5 | 1,526 / 1,528 | 70.14 · V5-0228 | 65.82 · V5-1467 | 64.76 · V5-0209、V5-0210 |
+| v6 | 2,984 / 2,984 | 70.36 · V6-2941 | 66.06 · V6-2979 | **65.35 · V6-0908、V6-0909** |
+| v7 | 144 / 482 | **70.70 · V7-0203** | **66.49 · V7-0074** | 65.24 · V7-0472 |
+
+每列在各自的合格候选中独立选优，单个配置固定用于所有数据集和方向。V7-0203 在原 72 项比 V6-2941 高 0.34 pp，但 ogbg-molhiv 低 0.72 pp。TU 第一项 V7-0074 比 V6-2979 高 0.43 pp，去掉 DD 后低 0.09 pp。OGB 第一组为 v6 仅重叠降权的两种决策，连续排序相同。未参与选优的 V7-0132 在原 72 项达到 70.80%，V7-0005 与 V7-0006 在 OGB 达到 65.44%。以上事后观察不改变默认配置的裁决。
 
 ## 原稿对应的模型
 

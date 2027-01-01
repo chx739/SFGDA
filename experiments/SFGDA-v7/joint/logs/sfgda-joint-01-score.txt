@@ -1,0 +1,36 @@
+2027-01-01T19:40:28+08:00
+Replayed Mutagenicity_node 20 60
+Replayed Mutagenicity_edge 20 60
+Replayed NCI1_node 20 60
+Replayed NCI1_edge 20 60
+Replayed PROTEINS_node 20 60
+Replayed PROTEINS_edge 20 60
+Replayed FRANKENSTEIN_node 20 60
+Replayed FRANKENSTEIN_edge 20 60
+Replayed DD_node 20 60
+Replayed ogbg-molhiv_node 20 60
+Replayed ogbg-molhiv_edge 20 60
+score DD_node 60
+score FRANKENSTEIN_edge 60
+score FRANKENSTEIN_node 60
+score Mutagenicity_edge 60
+score Mutagenicity_node 60
+score NCI1_edge 60
+score NCI1_node 60
+score PROTEINS_edge 60
+score PROTEINS_node 60
+score ogbg-molhiv_edge 60
+score ogbg-molhiv_node 60
+rescore DD_node 60
+rescore FRANKENSTEIN_edge 60
+rescore FRANKENSTEIN_node 60
+rescore Mutagenicity_edge 60
+rescore Mutagenicity_node 60
+rescore NCI1_edge 60
+rescore NCI1_node 60
+rescore PROTEINS_edge 60
+rescore PROTEINS_node 60
+rescore ogbg-molhiv_edge 60
+rescore ogbg-molhiv_node 60
+INDEPENDENT VERIFY rescored=True 5d7051a7093c67b89b25d9e9e3fe5d4bbffb11f35b28ffc5f926367e664e85c5
+2027-01-01T19:52:34+08:00
