@@ -4,7 +4,7 @@
 
 本仓库研究**图级闭集分类（Graph-Level Closed-Set Binary Classification）**在源数据不可访问、目标端严格无标签（`K=0`）条件下的无源图域适应方法。全部正式实验遵循统一的[无源协议](docs/source_free_protocol.md)与[实验 SOP](docs/experiment_sop.md)：预注册设计 + 独立 Codex 逐行源码复核 `PASS` + 仓库外只读批准凭证 + Linux Landlock 角色隔离 + 联合 `BLIND FREEZE` + 独立双次逐字节复算 **`rescored=True`**。
 
-## 研究进展总览（v1 → v7）
+## 研究进展总览（v1 → v7.1）
 
 默认外部对比基线为 **USBD（KDD '26）**，详见[基线登记](docs/baseline.md)。原开发基准为 Mutagenicity、NCI1、PROTEINS。[v6.1](experiments/SFGDA-v6.1/README.md) 完成 FRANKENSTEIN、DD、ogbg-molhiv 的四版本固定配置对照。自 [v7](experiments/SFGDA-v7/README.md) 起，这五个扩展划分也已用于搜索。下表保留旧版本在各自实验结束时的封存记录。六个数据集现均属于开发范围。
 
@@ -23,6 +23,7 @@
 | **[SFGDA-v6.1](experiments/SFGDA-v6.1/README.md)** | v3.1、v4、v5、v6 的固定配置外部对照 | FRANKENSTEIN Node/Edge、DD Node 的 36 项 Accuracy，ogbg-molhiv Node/Edge 的 24 项 ROC-AUC，17 个条件，5 个种子 | **PASS**，15+31 项测试与四版编码核对，**`rescored=True`** | **NOT_SUPPORTED**。v6 默认相对仅重叠降权，TU +0.0349 pp、OGB −0.0615 pp。v6 开发预选键的 ogbg-molhiv ROC-AUC 为 65.23%，较 v5 开发预选键高 0.86 pp | [设计](experiments/SFGDA-v6.1/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v6.1/reports/SUMMARY.md) · [分析](experiments/SFGDA-v6.1/reports/ANALYSIS.md) |
 | **[SFGDA-v7](experiments/SFGDA-v7/README.md)** | 在 v6 普通传播上学习边结构角色间的低秩交互 | 六个数据集，11 个划分，五个种子，482 项配 3 个同轮 v6 对照，320,100 条评测 | **PASS**，RC4 专项 39 项、共享 31 项、压力 5 项通过，**`rescored=True`** | **NOT_SUPPORTED**。默认原 72 项 Accuracy 70.28%，TU108 Accuracy 66.16%（+0.24 pp），ogbg-molhiv ROC-AUC 65.13%（−0.03 pp）。点差相对同轮普通传播。原 72 项事后统一最优 70.70% | [设计](experiments/SFGDA-v7/docs/EXPERIMENT_DESIGN.md) · [汇总](experiments/SFGDA-v7/reports/SUMMARY.md) · [分析](experiments/SFGDA-v7/reports/ANALYSIS.md) · [执行记录](experiments/SFGDA-v7/reports/EVIDENCE.md) |
 | **[五版联合搜索](experiments/SFGDA-v7/joint/README.md)** | v3.1、v4、v5、v6、v7 的统一评估与参数敏感性 | 六个数据集、5,129 个条件、4,772 个合格候选，3,385,140 条逻辑评测 | **PASS**，J3 联合 29 项、共享 31 项，**`rescored=True`** | 按各视图分别事后选优，v7 的原 72 项 Accuracy 70.70%、TU108 Accuracy 66.49%，v6 的 ogbg-molhiv ROC-AUC 65.35%。三个结果来自不同配置 | [汇总](experiments/SFGDA-v7/joint/reports/SUMMARY.md) · [分析](experiments/SFGDA-v7/joint/reports/ANALYSIS.md) · [全表](experiments/SFGDA-v7/joint/reports/GRID.csv) · [证据](experiments/SFGDA-v7/joint/reports/EVIDENCE.md) |
+| **[SFGDA-v7.1](experiments/SFGDA-v7.1/README.md)** | 尺度归一化辅助头、尺寸趋势与判正数量校准 | 六集 11 划分、五种子，18 个候选与 21 个诊断条件 | **PASS**，35 项测试，**`rescored=True`** | **NOT_SUPPORTED**。G08 对 B，TU 判正比例误差降低 3.09 pp，少数类召回提高 4.39 pp，Accuracy 下降 0.28 pp，OGB AUC 下降 0.12 pp。事后 G10 的 TU Accuracy 为 66.26% | [设计](experiments/SFGDA-v7.1/docs/EXPERIMENT_DESIGN.md) · [结果](experiments/SFGDA-v7.1/reports/SUMMARY.md) · [分析](experiments/SFGDA-v7.1/reports/ANALYSIS.md) |
 
 完整台账见 [experiments/README.md](experiments/README.md)。
 

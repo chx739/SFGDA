@@ -1,0 +1,400 @@
+{
+  "version": "SFGDA-v7.1",
+  "revision": "R1",
+  "status": "development_preregistration",
+  "task": "closed_set_binary_graph_classification",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "directions": [
+    "0→1",
+    "0→2",
+    "0→3",
+    "1→0",
+    "1→2",
+    "1→3",
+    "2→0",
+    "2→1",
+    "2→3",
+    "3→0",
+    "3→1",
+    "3→2"
+  ],
+  "dataset_registrations": [
+    {
+      "dataset": "Mutagenicity",
+      "shifts": [
+        "node",
+        "edge"
+      ],
+      "loader": "load_tu",
+      "fields": [
+        "node_labels"
+      ],
+      "attribute_kind": "categorical_vocab",
+      "classes": [
+        0,
+        1
+      ],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "NCI1",
+      "shifts": [
+        "node",
+        "edge"
+      ],
+      "loader": "load_tu",
+      "fields": [
+        "node_labels"
+      ],
+      "attribute_kind": "categorical_vocab",
+      "classes": [
+        0,
+        1
+      ],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "PROTEINS",
+      "shifts": [
+        "node",
+        "edge"
+      ],
+      "loader": "load_tu",
+      "fields": [
+        "node_labels"
+      ],
+      "attribute_kind": "categorical_vocab",
+      "classes": [
+        1,
+        2
+      ],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "FRANKENSTEIN",
+      "shifts": [
+        "node",
+        "edge"
+      ],
+      "loader": "load_tu",
+      "fields": [
+        "node_attributes"
+      ],
+      "attribute_kind": "continuous_zscore",
+      "classes": [
+        -1,
+        1
+      ],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "DD",
+      "shifts": [
+        "node"
+      ],
+      "unavailable_shifts": [
+        "edge"
+      ],
+      "loader": "load_tu",
+      "fields": [
+        "node_labels"
+      ],
+      "attribute_kind": "categorical_vocab",
+      "classes": [
+        1,
+        2
+      ],
+      "primary_metric": "accuracy"
+    },
+    {
+      "dataset": "ogbg-molhiv",
+      "shifts": [
+        "node",
+        "edge"
+      ],
+      "loader": "load_ogb",
+      "fields": [
+        "node_attributes"
+      ],
+      "attribute_kind": "categorical_vocab",
+      "classes": [
+        0,
+        1
+      ],
+      "primary_metric": "roc_auc"
+    }
+  ],
+  "parent": {
+    "run_id": "sfgda-v7-all-03",
+    "summary_sha256": "388a2f0c680330a61448a2f2b6852d1a214b3201392ac7675e108e610ff0abaf",
+    "freeze_sha256": "1c29f8e51f4664a2461b2df36f674857d79b0e2588e98c717bdbbb42b28fe725",
+    "prior_main": "V7-0374",
+    "index_sha256": "63a6cf4f7b6af6eaf07225b3a0b3f9c753db9747bf6c7b1ecb7869e8b849eadd",
+    "snapshot_j3": "49703c95b32abb887b747de0083e150b201f5b5400c7b2418453cbd86bf380ec"
+  },
+  "access": {
+    "label_budget_for_adaptation": 0,
+    "visibility": "entire current target domain",
+    "source": "single source labels and graph shard + frozen main",
+    "target": "one pinned main and auxiliary model + one target shard",
+    "coordinator": "no labels",
+    "score": "after signed freeze only"
+  },
+  "primary": "G08",
+  "baseline": "B",
+  "robust_baseline": "R",
+  "parameters": {
+    "a": 0.5,
+    "m": 0.25,
+    "c": 0.35,
+    "scale_floor": 0.000001,
+    "block_floor": 0.000001,
+    "ridge": 0.1,
+    "prob_clip": 0.01,
+    "size_std_floor": 0.25,
+    "size_x_cap": 4,
+    "size_penalty": 0.01,
+    "size_grad_tol": 1e-7,
+    "ridge_residual_tol": 1e-7,
+    "quantum": 1e-10,
+    "neighbors": 10,
+    "ray": 2
+  },
+  "candidates": [
+    {
+      "id": "G01",
+      "a": 0,
+      "m": 0.25,
+      "c": 0.1
+    },
+    {
+      "id": "G02",
+      "a": 0,
+      "m": 0.25,
+      "c": 0.35
+    },
+    {
+      "id": "G03",
+      "a": 0,
+      "m": 0.25,
+      "c": 1
+    },
+    {
+      "id": "G04",
+      "a": 0,
+      "m": 0.5,
+      "c": 0.1
+    },
+    {
+      "id": "G05",
+      "a": 0,
+      "m": 0.5,
+      "c": 0.35
+    },
+    {
+      "id": "G06",
+      "a": 0,
+      "m": 0.5,
+      "c": 1
+    },
+    {
+      "id": "G07",
+      "a": 0.5,
+      "m": 0.25,
+      "c": 0.1
+    },
+    {
+      "id": "G08",
+      "a": 0.5,
+      "m": 0.25,
+      "c": 0.35
+    },
+    {
+      "id": "G09",
+      "a": 0.5,
+      "m": 0.25,
+      "c": 1
+    },
+    {
+      "id": "G10",
+      "a": 0.5,
+      "m": 0.5,
+      "c": 0.1
+    },
+    {
+      "id": "G11",
+      "a": 0.5,
+      "m": 0.5,
+      "c": 0.35
+    },
+    {
+      "id": "G12",
+      "a": 0.5,
+      "m": 0.5,
+      "c": 1
+    },
+    {
+      "id": "G13",
+      "a": 1,
+      "m": 0.25,
+      "c": 0.1
+    },
+    {
+      "id": "G14",
+      "a": 1,
+      "m": 0.25,
+      "c": 0.35
+    },
+    {
+      "id": "G15",
+      "a": 1,
+      "m": 0.25,
+      "c": 1
+    },
+    {
+      "id": "G16",
+      "a": 1,
+      "m": 0.5,
+      "c": 0.1
+    },
+    {
+      "id": "G17",
+      "a": 1,
+      "m": 0.5,
+      "c": 0.35
+    },
+    {
+      "id": "G18",
+      "a": 1,
+      "m": 0.5,
+      "c": 1
+    }
+  ],
+  "controls": {
+    "B": "original input, exact cosine, propagated f, original count",
+    "FLOOR": "mean substitute, exact cosine, propagated f, robust count",
+    "TIE": "original input, stable cosine, propagated f, original count",
+    "R": "mean substitute, stable cosine, propagated f, robust count",
+    "R_K": "R score, main count",
+    "P_RK": "main score, R count",
+    "B_K": "B score, main count",
+    "P_BK": "main score, B count",
+    "SOFT": "main score, mean sigmoid(f)",
+    "AUX": "main score, u",
+    "SIZE": "main score, v",
+    "ZERO": "main score, zero threshold",
+    "NONE": "main count, gate 0",
+    "HALF": "main count, gate 0.5",
+    "FULL": "main count, gate 1",
+    "F": "robust f, zero threshold",
+    "H": "robust auxiliary logit at a=0.5, zero threshold",
+    "PHI": "only phi scaled instead of phi and C, default other parameters, recompute u and gate and count",
+    "NONE_A0": "no propagation, a=0, m=0.25, fixed main count",
+    "NONE_A1": "no propagation, a=1, m=0.25, fixed main count",
+    "NONE_PHI": "no propagation, a=0.5 on phi only, m=0.25, fixed main count"
+  },
+  "keys": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16",
+    "G17",
+    "G18",
+    "B",
+    "FLOOR",
+    "TIE",
+    "R",
+    "R_K",
+    "P_RK",
+    "B_K",
+    "P_BK",
+    "SOFT",
+    "AUX",
+    "SIZE",
+    "ZERO",
+    "NONE",
+    "HALF",
+    "FULL",
+    "F",
+    "H",
+    "PHI",
+    "NONE_A0",
+    "NONE_A1",
+    "NONE_PHI"
+  ],
+  "budget": {
+    "sources": 220,
+    "transfers": 660,
+    "conditions": 39,
+    "rows": 25740,
+    "new_fits": 1100,
+    "inherited_models": 220
+  },
+  "ranking": {
+    "TU108": [
+      "accuracy",
+      "roc_auc",
+      "id"
+    ],
+    "legacy72": [
+      "accuracy",
+      "roc_auc",
+      "id"
+    ],
+    "OGB24": [
+      "roc_auc",
+      "id"
+    ]
+  },
+  "h1": {
+    "TU108_accuracy": "strictly higher",
+    "TU108_prediction_rate_mae": "strictly lower",
+    "OGB24_auc_margin_pp": 0.1
+  },
+  "runtime": {
+    "max_workers_per_gpu": 12,
+    "max_heavy_per_gpu": 2,
+    "heavy_above": 4000,
+    "gpu_required": true,
+    "allow_cpu_production": false,
+    "threads": 1,
+    "seed_order": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "failure_policy": "stop and preserve failed attempt on changed identity, permission failure, invalid values, missing tasks or rescore mismatch",
+  "h2": "Both TU108 accuracy contrasts R_K - R and G08 - P_RK strictly positive and G08 MAE < R MAE",
+  "h3": "Per group (TU108 ROC-AUC and OGB24 ROC-AUC) require G08 strictly above R and separately above all of NONE, HALF, FULL for extra propagation support",
+  "shared_order": [
+    "G01-G03",
+    "G04-G06",
+    "G07-G09,P_RK,P_BK,SOFT,AUX,SIZE,ZERO",
+    "G10-G12",
+    "G13-G15",
+    "G16-G18",
+    "B,B_K",
+    "R,R_K"
+  ]
+}
